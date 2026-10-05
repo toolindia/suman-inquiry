@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Suman Jewellers GRMS</title>
+    <style>
+        :root {
+            --primary-color: #795548;
+            --primary-dark: #5d4037;
+            --accent-color: #d4af37;
+            --bg-color: #fcf8f2;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--accent-color);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            font-family: 'Georgia', serif;
+            margin-top: 0;
+        }
+
+        .actions {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f6f0;
+        }
+
+        #loading {
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Suman Jewellers - GRMS Admin Registrations</h2>
+    <div class="actions">
+        <p>Live view of customer enrollment submissions stored in Google Sheets.</p>
+        <button onclick="fetchRegistrations()">Refresh Data</button>
+    </div>
+
+    <div id="loading">Loading registrations...</div>
+
+    <div class="table-responsive">
+        <table id="regTable" style="display: none;">
+            <thead>
+                <tr id="tableHeaders"></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4LhW5D53qrT-jHoHQ3FM5Q20OasmtI5MpOTjUMYXGt81jrv6NvS2UolumDA4iDHwW/exec";
+
+    function fetchRegistrations() {
+        const loadingDiv = document.getElementById("loading");
+        const table = document.getElementById("regTable");
+        const headerRow = document.getElementById("tableHeaders");
+        const tbody = document.getElementById("tableBody");
+
+        loadingDiv.style.display = "block";
+        table.style.display = "none";
+        headerRow.innerHTML = "";
+        tbody.innerHTML = "";
+
+        fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "getRegistrations" }),
+            headers: { "Content-Type": "text/plain;charset=utf-8" }
+        })
+        .then(res => res.json())
+        .then(response => {
+            loadingDiv.style.display = "none";
+            if (response.status === "success" && response.data && response.data.length > 0) {
+                const data = response.data;
+                const headers = Object.keys(data[0]);
+
+                // Build Headers
+                headers.forEach(header => {
+                    const th = document.createElement("th");
+                    th.textContent = header;
+                    headerRow.appendChild(th);
+                });
+
+                // Build Rows
+                data.forEach(row => {
+                    const tr = document.createElement("tr");
+                    headers.forEach(header => {
+                        const td = document.createElement("td");
+                        td.textContent = row[header] !== undefined ? row[header] : "";
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+
+                table.style.display = "table";
+            } else {
+                loadingDiv.textContent = "No registrations found or error loading data.";
+                loadingDiv.style.display = "block";
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            loadingDiv.textContent = "Failed to load data. Please check connection.";
+            loadingDiv.style.display = "block";
+        });
+    }
+
+    // Initial fetch on page load
+    window.onload = fetchRegistrations;
+</script>
+
+</body>
+</html>
