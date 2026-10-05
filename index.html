@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Rose Scheme - Suman Jewellers</title>
+    <style>
+        :root {
+            --primary-color: #795548;
+            --primary-dark: #5d4037;
+            --accent-color: #d4af37;
+            --bg-color: #fcf8f2;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--accent-color);
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-family: 'Georgia', serif;
+            font-size: 26px;
+            margin: 0 0 5px 0;
+        }
+
+        .header h2 {
+            color: var(--accent-color);
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0 0 15px 0;
+            font-style: italic;
+        }
+
+        .header h3 {
+            color: var(--primary-dark);
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 15px 0 0 0;
+            border-bottom: 2px solid #f0e6d6;
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 5px rgba(212, 175, 55, 0.3);
+        }
+
+        .checkbox-group {
+            margin: 20px 0;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .terms-toggle-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 0;
+            margin-top: 15px;
+            display: inline-block;
+        }
+
+        /* Modal / Popup for T&C */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: #000;
+        }
+
+        .modal-content h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        .modal-content ol {
+            padding-left: 20px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--primary-color);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Golden Rose Scheme</h1>
+        <h2>Jewellery Purchase In Easy Installments</h2>
+        <h3>Enrollment Form</h3>
+    </div>
+
+    <form id="enrollmentForm">
+        <div class="form-group">
+            <label for="accountHolderName">Name Of A/c Holder :</label>
+            <input type="text" id="accountHolderName" name="accountHolderName" required>
+        </div>
+
+        <div class="form-group">
+            <label for="mobileNumber">Mob/Ph. No. :</label>
+            <input type="tel" id="mobileNumber" name="mobileNumber" required>
+        </div>
+
+        <div class="form-group">
+            <label for="spouseParentName">Spouse/ Parent's Name :</label>
+            <input type="text" id="spouseParentName" name="spouseParentName" required>
+        </div>
+
+        <div class="form-group">
+            <label for="dob">D.O.B (DD/MM) :</label>
+            <input type="text" id="dob" name="dob" placeholder="DD/MM" required>
+        </div>
+
+        <div class="form-group">
+            <label for="idProof">ID Proof (Pan, Voter ID, DL, Aadhaar, Passport) :</label>
+            <input type="text" id="idProof" name="idProof" placeholder="Type & Number" required>
+        </div>
+
+        <div class="form-group">
+            <label for="address">Address :</label>
+            <textarea id="address" name="address" rows="3" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="nomineeName">Name Of Nominee :</label>
+            <input type="text" id="nomineeName" name="nomineeName" required>
+        </div>
+
+        <div class="form-group">
+            <label for="nomineeMobile">Mob/Ph. No. (Nominee) :</label>
+            <input type="tel" id="nomineeMobile" name="nomineeMobile" required>
+        </div>
+
+        <div class="form-group">
+            <label for="monthlyInstallment">Monthly Installment :</label>
+            <select id="monthlyInstallment" name="monthlyInstallment" required>
+                <option value="">Select Installment Amount</option>
+                <option value="Rs. 5,000/-">Rs. 5,000/-</option>
+                <option value="Rs. 3,000/-">Rs. 3,000/-</option>
+            </select>
+        </div>
+
+        <div class="checkbox-group">
+            1. All the above informations are true and correct.<br>
+            2. I/We have read all the Terms & Conditions and agreed.<br>
+            3. I have No objection on SMS or Calling on mentioned Phone Numbers.
+        </div>
+
+        <button type="submit" class="btn-submit">Submit Application</button>
+        <div id="loading">Submitting your application... Please wait.</div>
+    </form>
+
+    <div style="text-align: center;">
+        <button type="button" class="terms-toggle-btn" id="openTermsBtn">View Terms & Conditions</button>
+    </div>
+
+    <div class="footer-note">
+        Suman Jewellers - We Congratulates you with warm Welcome & best wishes joining the Golden Rose Magic Scheme.
+    </div>
+</div>
+
+<!-- Terms & Conditions Modal -->
+<div id="termsModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" id="closeTermsBtn">&times;</span>
+        <h3>Terms & Conditions</h3>
+        <ol>
+            <li>For Enrollment in Golden Rose Magic Scheme (GRMS) you must duly fill in & sign the application form and deposit it at the Showroom with two photographs and a copy of any one identity card document: - (i.e Voter ID card/ PAN/ DL/Adhar Card/ Passport/ Credit card with photo ID.) And you have to collect the Passbook which you keep in safe custody.</li>
+            <li>Terms used are as following: Monthly Installment is the amount to be given by participants to Suman Jewellers every month to continue the scheme. Principle Amount is the total amount paid by participants of the scheme. Interest Amount is the amount will be given as lum sum amount as an interest after the maturity of the scheme for non winners. Pre Matured when as participant do not want to continue the scheme due to any unavoidable conditions. Winner who is wins the amount during the draw. GRMS -Golden Rose Magic Scheme</li>
+            <li>In case, the passbook lost, there will be charge of Rs.50/- on account of issue a new passbook.</li>
+            <li>The GRMS will start on the completion of 100 members and the tenure of scheme will be for 11 months. Every month there will be a draw and it will continue for 11 months continuously up to maturity of scheme. The draw of GRMS will be held in between 21th-25th of every calendar month.</li>
+            <li>Every month one winner of the scheme will get the Rs.10,000/- (in case monthly installment is Rs.5,000/-)or Rs.5,000/-(in case monthly installment is Rs.3,000/-) The amount will added on maturity to the principal amount after 11 months. it will continue for 11 months (i.e. one winner every month).</li>
+            <li>Further the scheme will continue for that winner and the winner will also eligible for further draws to win the amount in later draws upto maturity of the scheme. Any participant including winner have the chance to win the amount of Rs. 10,000/- or Rs.5,000/- again. It will remain the same for whole scheme period.</li>
+            <li>You are agreed and have no objection on calling or SMS (Short Message Service) or WhatsApp on mentioned Phone Nos. in the Passbook.</li>
+            <li>You are requested to attend the GRMS Draw to check the whole process of Draw is fair and open to each customer. After the GRMS Draw, Suman Jewellers will not be responsible for any objection about the GRMS Draw.</li>
+            <li>You requested to inform in advance about your attendance for the GRMS Draw by 18-20 of each month. Draw will be held in between day 21th-25th of each month. Every month you have to inform about your attendance for GRMS Draw and you have to get the information about the draw date, timing and place.</li>
+            <li>The Monthly Installment amount will be as the scheme opted. The Interest Amount is not applicable in case of the winner wins the draw. The Interest Amount is applicable only in case the participant dose not win any amount during draw.<br>
+                (i) If you choose the scheme of Rs. 5,000/- then your monthly installment will be Rs. 5,000/-. The Maturity Amount will be sum of 11 monthly installments plus Interest Amount (Rs.2,000/-) i.e. 11 X 5,000 = Rs.55,000 + 2,000 = Rs.57,000/-.<br>
+                (ii) If you choose the scheme of Rs. 3,000/- then your monthly installment will be Rs. 3,000/-. The Maturity Amount will be sum of 11 monthly installments plus Interest Amount (Rs.1,000/-) i.e. 11 X 3,000 = Rs.33,000 + 1,000 = Rs.34,000/-.
+            </li>
+            <li>You must pay the first installment by cash or card only at our Showroom. The subsequent monthly installment payments can be made through Cash /Cheques /Post Dated Cheques (PDC) /Demand Draft/ ECS only.</li>
+            <li>You can pay amount in the multiples of monthly installments of the scheme opted for GRMS. The due date will be 15th of every calendar month.</li>
+            <li>Only one cheque per account per month will be accepted. In case of dishonor of cheque Rs.250/- will be charged per dishonored transaction.</li>
+            <li>The Suman Jewellers will not be responsible or liable to send reminders for installment payment to any customers.</li>
+            <li>You must pay your monthly installment continuously for the entire duration in order to be eligible for the Draw of GRMS.</li>
+            <li>In case if you missed 3 monthly installments your enrollment for the scheme will be over or got pre-matured and you have to purchase the jewellery for that amount which you have paid. No cash payment will be refunded in any circumstances.</li>
+            <li>In case of any pre-payment before due date, amount will be adjusted against future installments without additional benefits.</li>
+            <li>The price of jewellery shall be on the actual rate at the time of delivery and not on the date of enrollment.</li>
+            <li>On maturity of scheme you have to purchase the jewellery at least the amount equal to Maturity Amount.</li>
+            <li>Cash will not be refunded under any circumstances and balance cannot be transferred.</li>
+            <li>You can purchase your choice of jewellery or customized requirement after maturity date.</li>
+            <li>GRMS is a jewellery purchase scheme. Customers are not eligible to purchase Gold & Silver Coins or Bars.</li>
+            <li>Customers on pre-mature closure will be allowed to purchase jewellery only for the amount paid without benefits.</li>
+            <li>GST/Vat & other statutory levies and usual making charges will be charged as applicable.</li>
+            <li>Only the account holder or his/her nominee will be eligible to buy jewellery with Passbook and ID proof.</li>
+            <li>Suman Jewellers reserves the right to alter, amend, add or delete part or all of the privileges of the scheme without prior notice.</li>
+            <li>Suman Jewellers is the sole sponsor of the GRMS and reserves the right to suspend the scheme at any time.</li>
+            <li>The liability of Suman Jewellers is limited to monthly installment amount paid and accruing bonus.</li>
+            <li>Any condition not explicitly covered would be at the discretion of Suman Jewellers and final.</li>
+            <li>All disputes are subject to exclusive jurisdiction of the competent courts in Gurgaon only.</li>
+            <li>In case of any changes in existing laws, rules, Act regulations, GST/VAT etc., customers are required to comply accordingly.</li>
+        </ol>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4LhW5D53qrT-jHoHQ3FM5Q20OasmtI5MpOTjUMYXGt81jrv6NvS2UolumDA4iDHwW/exec";
+
+    // Modal logic
+    const modal = document.getElementById("termsModal");
+    const openBtn = document.getElementById("openTermsBtn");
+    const closeBtn = document.getElementById("closeTermsBtn");
+
+    openBtn.onclick = function() {
+        modal.style.display = "flex";
+    }
+    closeBtn.onclick = function() {
+        modal.style.display = "none";
+    }
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    // Form submission logic
+    document.getElementById("enrollmentForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        
+        const submitBtn = document.querySelector(".btn-submit");
+        const loadingDiv = document.getElementById("loading");
+
+        submitBtn.style.display = "none";
+        loadingDiv.style.display = "block";
+
+        const formData = {
+            action: "register",
+            accountHolderName: document.getElementById("accountHolderName").value,
+            mobileNumber: document.getElementById("mobileNumber").value,
+            spouseParentName: document.getElementById("spouseParentName").value,
+            dob: document.getElementById("dob").value,
+            idProof: document.getElementById("idProof").value,
+            address: document.getElementById("address").value,
+            nomineeName: document.getElementById("nomineeName").value,
+            nomineeMobile: document.getElementById("nomineeMobile").value,
+            monthlyInstallment: document.getElementById("monthlyInstallment").value
+        };
+
+        fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(() => {
+            alert("Enrollment submitted successfully! A notification email has been sent.");
+            document.getElementById("enrollmentForm").reset();
+            submitBtn.style.display = "block";
+            loadingDiv.style.display = "none";
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("An error occurred. Please try again.");
+            submitBtn.style.display = "block";
+            loadingDiv.style.display = "none";
+        });
+    });
+</script>
+
+</body>
+</html>
