@@ -3,212 +3,174 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Customer Registration Form</title>
-  <style>
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
-    .container { max-width: 780px; margin: auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
-    .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
-    .admin-link { background: #1a73e8; color: white; padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: bold; text-decoration: none; transition: 0.2s; }
-    .admin-link:hover { background: #1557b0; }
-    .form-group { margin-bottom: 16px; }
-    label { display: block; font-weight: 600; margin-bottom: 6px; color: #333; font-size: 14px; }
-    .req { color: #e53935; font-weight: bold; }
-    input, select { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-    input:focus, select:focus { border-color: #1a73e8; outline: none; }
-    .row { display: flex; gap: 16px; }
-    .col { flex: 1; }
-    .btn-submit { background: #28a745; color: white; padding: 13px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; font-weight: bold; margin-top: 10px; }
-    .btn-submit:hover { background: #218838; }
-    .btn-submit:disabled { background: #94d3a2; cursor: not-allowed; }
-    .calc-box { background: #e8f0fe; padding: 15px; border-radius: 6px; margin-bottom: 18px; border-left: 5px solid #1a73e8; font-size: 15px; }
-    @media (max-width: 600px) { .row { flex-direction: column; gap: 0; } }
-  </style>
+  <title>Customer Registration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
+<body class="bg-gray-50 py-10 px-4">
+  <div class="max-w-xl mx-auto bg-white p-8 rounded-xl shadow-md border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-900 mb-2 text-center">Customer Registration</h2>
+    <p class="text-xs text-gray-500 text-center mb-6">All fields marked with <span class="text-red-600 font-bold">*</span> are mandatory</p>
+    
+    <form id="regForm" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Customer Full Name <span class="text-red-600 font-bold">*</span></label>
+        <input type="text" id="fullName" required placeholder="Enter full name" class="mt-1 block w-full rounded-md border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
 
-<div class="container">
-  <div class="header-bar">
-    <h2 style="margin:0; color:#1a73e8;">Customer Registration Form</h2>
-    <a href="admin.html" class="admin-link">Admin Panel &rarr;</a>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Select Plan <span class="text-red-600 font-bold">*</span></label>
+          <select id="planAmount" required onchange="updateCalc()" class="mt-1 block w-full rounded-md border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+            <option value="8000">8000 Plan</option>
+            <option value="5000">5000 Plan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">DOB (DD/MM/YYYY) <span class="text-red-600 font-bold">*</span></label>
+          <input type="text" id="dob" required placeholder="DD/MM/YYYY" pattern="^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[012])/\d{4}$" title="Format: DD/MM/YYYY" class="mt-1 block w-full rounded-md border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-md p-3 text-sm text-blue-900 flex justify-between items-center">
+        <span>Selected Plan: <strong id="dispPlan">₹8,000</strong></span>
+        <span>Total (<span id="dispMonths">12</span> Months): <strong id="dispTotal">₹96,000</strong></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Contact Number 1 <span class="text-red-600 font-bold">*</span></label>
+          <input type="tel" id="contact1" required pattern="[0-9]{10}" placeholder="10-digit mandatory number" class="mt-1 block w-full rounded-md border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Contact Number 2 (Optional)</label>
+          <input type="tel" id="contact2" pattern="[0-9]{10}" placeholder="10-digit optional number" class="mt-1 block w-full rounded-md border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Select Relation <span class="text-red-600 font-bold">*</span></label>
+          <select id="relationType" required class="mt-1 block w-full rounded-md border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+            <option value="">-- Choose --</option>
+            <option value="Spouse">Spouse</option>
+            <option value="Parent">Parent</option>
+            <option value="Guardian">Guardian</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Spouse / Parent / Guardian Name <span class="text-red-600 font-bold">*</span></label>
+          <input type="text" id="relationName" required placeholder="Enter name" class="mt-1 block w-full rounded-md border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Nominee Full Name <span class="text-red-600 font-bold">*</span></label>
+        <input type="text" id="nomineeName" required placeholder="Enter nominee name" class="mt-1 block w-full rounded-md border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Customer ID Upload <span class="text-red-600 font-bold">*</span></label>
+          <input type="file" id="custIdFile" accept="image/*" required class="mt-1 block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Nominee ID Upload <span class="text-red-600 font-bold">*</span></label>
+          <input type="file" id="nomIdFile" accept="image/*" required class="mt-1 block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-md shadow transition mt-4">
+        Submit Registration
+      </button>
+    </form>
   </div>
 
-  <p style="font-size: 13px; color: #666; margin-bottom: 20px;">All fields marked with <span class="req">*</span> are mandatory.</p>
-  
-  <form id="regForm" onsubmit="handleFormSubmit(event)">
-    <div class="form-group">
-      <label>Customer Full Name <span class="req">*</span></label>
-      <input type="text" id="customerName" required placeholder="Enter customer full name">
-    </div>
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4LhW5D53qrT-jHoHQ3FM5Q20OasmtI5MpOTjUMYXGt81jrv6NvS2UolumDA4iDHwW/exec";
+    let totalMonths = 12;
 
-    <div class="row">
-      <div class="col form-group">
-        <label>Date of Birth (DD/MM/YYYY) <span class="req">*</span></label>
-        <input type="text" id="dob" required placeholder="DD/MM/YYYY" pattern="^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[012])/\d{4}$" title="Format must be DD/MM/YYYY (e.g. 15/08/1995)">
-      </div>
-      <div class="col form-group">
-        <label>Select Plan <span class="req">*</span></label>
-        <select id="planAmount" required onchange="calculateTotal()">
-          <option value="8000">8000 Plan</option>
-          <option value="5000">5000 Plan</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="calc-box">
-      <strong>Calculation Summary:</strong><br>
-      Selected Plan Amount: <strong>₹<span id="dispPlan">8000</span></strong> &nbsp;|&nbsp; 
-      Calculated Total Benefit: <strong>₹<span id="dispCalc">9600</span></strong>
-    </div>
-
-    <div class="row">
-      <div class="col form-group">
-        <label>Contact Number 1 (Primary) <span class="req">*</span></label>
-        <input type="tel" id="contact1" required placeholder="10-digit mandatory number" pattern="[0-9]{10}" title="Enter valid 10-digit mobile number">
-      </div>
-      <div class="col form-group">
-        <label>Contact Number 2 (Optional)</label>
-        <input type="tel" id="contact2" placeholder="10-digit optional number" pattern="[0-9]{10}" title="Enter valid 10-digit mobile number">
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="col form-group">
-        <label>Relation Type <span class="req">*</span></label>
-        <select id="relationType" required>
-          <option value="">-- Select Option --</option>
-          <option value="Spouse">Spouse</option>
-          <option value="Parent">Parent</option>
-          <option value="Guardian">Guardian</option>
-        </select>
-      </div>
-      <div class="col form-group">
-        <label>Spouse / Parent / Guardian Name <span class="req">*</span></label>
-        <input type="text" id="relationName" required placeholder="Enter full name">
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label>Nominee Full Name <span class="req">*</span></label>
-      <input type="text" id="nomineeName" required placeholder="Enter nominee full name">
-    </div>
-
-    <div class="row">
-      <div class="col form-group">
-        <label>Upload Customer ID (Image) <span class="req">*</span></label>
-        <input type="file" id="customerIdFile" accept="image/*" required>
-      </div>
-      <div class="col form-group">
-        <label>Upload Nominee ID (Image) <span class="req">*</span></label>
-        <input type="file" id="nomineeIdFile" accept="image/*" required>
-      </div>
-    </div>
-
-    <button type="submit" class="btn-submit" id="submitBtn">Submit Registration</button>
-  </form>
-</div>
-
-<script>
-  // Aapka Google Apps Script Web App URL
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4LhW5D53qrT-jHoHQ3FM5Q20OasmtI5MpOTjUMYXGt81jrv6NvS2UolumDA4iDHwW/exec";
-  let currentMultiplier = 1.2;
-
-  window.onload = function() {
-    loadConfig();
-  };
-
-  async function loadConfig() {
-    try {
-      const response = await fetch(`${SCRIPT_URL}?action=getConfig`);
-      const resData = await response.json();
-      
-      if (resData.status === "success" && resData.config) {
-        const config = resData.config;
-        if (config.PLAN_1 && config.PLAN_2) {
-          const select = document.getElementById('planAmount');
-          select.innerHTML = `
-            <option value="${config.PLAN_1}">${config.PLAN_1} Plan</option>
-            <option value="${config.PLAN_2}">${config.PLAN_2} Plan</option>
+    window.onload = async function() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getSettings`);
+        const cfg = await res.json();
+        if (cfg.Plan1_Amount && cfg.Plan2_Amount) {
+          document.getElementById("planAmount").innerHTML = `
+            <option value="${cfg.Plan1_Amount}">${cfg.Plan1_Amount} Plan</option>
+            <option value="${cfg.Plan2_Amount}">${cfg.Plan2_Amount} Plan</option>
           `;
         }
-        if (config.MULTIPLIER) {
-          currentMultiplier = Number(config.MULTIPLIER);
+        if (cfg.Months) {
+          totalMonths = Number(cfg.Months);
+          document.getElementById("dispMonths").innerText = totalMonths;
         }
-        calculateTotal();
+      } catch (e) {
+        console.log("Using default plan values");
       }
-    } catch (err) {
-      console.warn("Using default plan settings:", err);
-      calculateTotal();
+      updateCalc();
+    };
+
+    function updateCalc() {
+      const amt = Number(document.getElementById("planAmount").value || 8000);
+      document.getElementById("dispPlan").innerText = "₹" + amt.toLocaleString("en-IN");
+      document.getElementById("dispTotal").innerText = "₹" + (amt * totalMonths).toLocaleString("en-IN");
     }
-  }
 
-  function calculateTotal() {
-    const plan = Number(document.getElementById('planAmount').value);
-    const total = (plan * currentMultiplier).toFixed(2);
-    document.getElementById('dispPlan').innerText = plan;
-    document.getElementById('dispCalc').innerText = total;
-  }
-
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = error => reject(error);
-    });
-  }
-
-  async function handleFormSubmit(e) {
-    e.preventDefault();
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true;
-    btn.innerText = "Uploading IDs & Saving Data...";
-
-    try {
-      const custFile = document.getElementById('customerIdFile').files[0];
-      const nomFile = document.getElementById('nomineeIdFile').files[0];
-
-      const customerIdBase64 = await fileToBase64(custFile);
-      const nomineeIdBase64 = await fileToBase64(nomFile);
-
-      const payload = {
-        action: "submitForm",
-        formData: {
-          customerName: document.getElementById('customerName').value,
-          dob: document.getElementById('dob').value,
-          planAmount: document.getElementById('planAmount').value,
-          multiplier: currentMultiplier,
-          contact1: document.getElementById('contact1').value,
-          contact2: document.getElementById('contact2').value,
-          relationType: document.getElementById('relationType').value,
-          relationName: document.getElementById('relationName').value,
-          nomineeName: document.getElementById('nomineeName').value,
-          customerIdBase64: customerIdBase64,
-          nomineeIdBase64: nomineeIdBase64
-        }
-      };
-
-      const response = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = err => reject(err);
       });
-
-      const res = await response.json();
-      if (res.status === "success") {
-        alert(res.message);
-        document.getElementById('regForm').reset();
-        calculateTotal();
-      } else {
-        alert("Error: " + res.message);
-      }
-    } catch (err) {
-      alert("Submission failed: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "Submit Registration";
     }
-  }
-</script>
 
+    document.getElementById("regForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.innerText = "Submitting & Uploading IDs...";
+
+      try {
+        const custFile = document.getElementById("custIdFile").files[0];
+        const nomFile = document.getElementById("nomIdFile").files[0];
+        const custIdBase64 = await toBase64(custFile);
+        const nomIdBase64 = await toBase64(nomFile);
+
+        const payload = {
+          fullName: document.getElementById("fullName").value,
+          planAmount: document.getElementById("planAmount").value,
+          months: totalMonths,
+          dob: document.getElementById("dob").value,
+          contact1: document.getElementById("contact1").value,
+          contact2: document.getElementById("contact2").value,
+          relationType: document.getElementById("relationType").value,
+          relationName: document.getElementById("relationName").value,
+          nomineeName: document.getElementById("nomineeName").value,
+          custIdBase64: custIdBase64,
+          nomIdBase64: nomIdBase64
+        };
+
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        
+        if (result.status === "success") {
+          alert(result.message);
+          document.getElementById("regForm").reset();
+          updateCalc();
+        } else {
+          alert("Error: " + result.message);
+        }
+      } catch (err) {
+        alert("Submission failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Submit Registration";
+      }
+    });
+  </script>
 </body>
 </html>
