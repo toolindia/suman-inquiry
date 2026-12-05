@@ -275,8 +275,16 @@
 </div>
 
 <script>
-    // PASTE YOUR NEW APPS SCRIPT WEB APP URL BELOW
-    const SCRIPT_URL = "PASTE_YOUR_NEW_WEB_APP_URL_HERE";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwuv8bQCN05EGsePYS0Rz4Q7xeFsxNregKpsGGpwtWJFzn75OS2g2Z2sD5PUIEUqNqu/exec";
+
+    async function safeParseJson(response) {
+        const text = await response.text();
+        try {
+            return JSON.parse(text);
+        } catch (err) {
+            throw new Error("Server returned HTML instead of JSON. Please check Web App 'Who has access: Anyone' permission.");
+        }
+    }
 
     function showSettingsStatus(msg, isSuccess) {
         const el = document.getElementById("settingsStatus");
@@ -299,7 +307,7 @@
 
     function fetchSettings() {
         fetch(`${SCRIPT_URL}?action=getSettings`)
-            .then(res => res.json())
+            .then(safeParseJson)
             .then(response => {
                 if (response.status === "success" && response.settings) {
                     const s = response.settings;
@@ -337,7 +345,7 @@
             body: JSON.stringify(payload),
             headers: { "Content-Type": "text/plain;charset=utf-8" }
         })
-        .then(res => res.json())
+        .then(safeParseJson)
         .then(response => {
             if (response.status === "success") {
                 showSettingsStatus(response.message || "Settings updated!", true);
@@ -347,7 +355,7 @@
         })
         .catch(err => {
             console.error(err);
-            showSettingsStatus("Failed to update settings.", false);
+            showSettingsStatus(err.message || "Failed to update settings.", false);
         })
         .finally(() => {
             btn.disabled = false;
@@ -382,7 +390,7 @@
             body: JSON.stringify({ action: "getRegistrations" }),
             headers: { "Content-Type": "text/plain;charset=utf-8" }
         })
-        .then(res => res.json())
+        .then(safeParseJson)
         .then(response => {
             loadingDiv.style.display = "none";
             if (response.status === "success" && response.data && response.data.length > 0) {
@@ -424,7 +432,7 @@
         })
         .catch(err => {
             console.error(err);
-            loadingDiv.textContent = "Failed to load data. Please check connection.";
+            loadingDiv.textContent = err.message || "Failed to load data. Please check connection.";
             loadingDiv.style.display = "block";
         });
     }
