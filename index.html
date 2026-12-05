@@ -520,7 +520,7 @@
                     let quality = 0.65;
                     let dataUrl = canvas.toDataURL("image/jpeg", quality);
 
-                    // Further reduce quality if still above 42,000 characters
+                    // Ensure string fits smoothly inside a single Google Sheet cell (< 42,000 chars)
                     while (dataUrl.length > 42000 && quality > 0.2) {
                         quality -= 0.1;
                         dataUrl = canvas.toDataURL("image/jpeg", quality);
