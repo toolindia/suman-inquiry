@@ -415,8 +415,7 @@
 </div>
 
 <script>
-    // PASTE YOUR NEW APPS SCRIPT WEB APP URL BELOW
-    const SCRIPT_URL = "PASTE_YOUR_NEW_WEB_APP_URL_HERE";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwuv8bQCN05EGsePYS0Rz4Q7xeFsxNregKpsGGpwtWJFzn75OS2g2Z2sD5PUIEUqNqu/exec";
 
     let schemeConfig = {
         Plan1_Amount: 8000,
@@ -428,11 +427,21 @@
         Tenure_Months: 11
     };
 
+    // Safely parse JSON response and detect HTML permission errors clearly
+    async function safeParseJson(response) {
+        const text = await response.text();
+        try {
+            return JSON.parse(text);
+        } catch (err) {
+            throw new Error("Server returned HTML instead of JSON. Please make sure Web App 'Who has access' is set to 'Anyone' and re-deployed.");
+        }
+    }
+
     // Load dynamic scheme amounts from Admin Settings
     window.onload = async function() {
         try {
             const res = await fetch(`${SCRIPT_URL}?action=getSettings`);
-            const data = await res.json();
+            const data = await safeParseJson(res);
             if (data.status === "success" && data.settings) {
                 schemeConfig = data.settings;
                 const select = document.getElementById("monthlyInstallment");
@@ -443,7 +452,7 @@
                 `;
             }
         } catch (err) {
-            console.log("Using default plan settings.");
+            console.log("Using default plan settings:", err.message);
         }
     };
 
@@ -594,7 +603,7 @@
                 body: JSON.stringify(formData)
             });
             
-            const result = await res.json();
+            const result = await safeParseJson(res);
             if (result.status === "success") {
                 showStatus("Enrollment submitted successfully! Your IDs and details have been recorded.", true);
                 document.getElementById("enrollmentForm").reset();
@@ -604,7 +613,7 @@
             }
         } catch (error) {
             console.error("Error:", error);
-            showStatus("An error occurred while submitting: " + error.message, false);
+            showStatus("Error: " + error.message, false);
         } finally {
             submitBtn.style.display = "block";
             loadingDiv.style.display = "none";
