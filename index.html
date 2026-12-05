@@ -181,9 +181,9 @@
         .modal-content {
             background: white;
             padding: 25px;
-            width: 90%;
-            max-width: 600px;
-            max-height: 80vh;
+            width: 92%;
+            max-width: 720px;
+            max-height: 85vh;
             overflow-y: auto;
             border-radius: 8px;
             box-shadow: 0 5px 15px rgba(0,0,0,0.3);
@@ -207,13 +207,56 @@
         .modal-content h3 {
             color: var(--primary-color);
             margin-top: 0;
+            margin-bottom: 4px;
+        }
+
+        .modal-subtitle {
+            color: var(--primary-dark);
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0 0 15px 0;
+            border-bottom: 1px solid #e6d5b8;
+            padding-bottom: 8px;
         }
 
         .modal-content ol {
             padding-left: 20px;
-            font-size: 12px;
-            line-height: 1.6;
+            font-size: 12.5px;
+            line-height: 1.65;
             color: #444;
+        }
+
+        .modal-content ol li {
+            margin-bottom: 8px;
+        }
+
+        .tc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0 12px 0;
+            font-size: 12px;
+        }
+
+        .tc-table th, .tc-table td {
+            border: 1px solid #d7c7b2;
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        .tc-table th {
+            background-color: #f5ebe0;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        .tc-declaration {
+            background-color: #fcf8f2;
+            border: 1px solid #e6d5b8;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: var(--primary-dark);
         }
 
         #loading {
@@ -269,6 +312,11 @@
         <div class="form-group">
             <label for="accountHolderName">Name Of A/c Holder : <span class="req">*</span></label>
             <input type="text" id="accountHolderName" name="accountHolderName" required>
+        </div>
+
+        <div class="form-group">
+            <label for="emailId">Email ID : <span class="req">*</span></label>
+            <input type="email" id="emailId" name="emailId" placeholder="example@email.com" required>
         </div>
 
         <div class="row-2">
@@ -374,43 +422,143 @@
 <div id="termsModal" class="modal">
     <div class="modal-content">
         <span class="close-modal" id="closeTermsBtn">&times;</span>
-        <h3>Terms & Conditions</h3>
+        <h3>SUMAN JEWELLERS</h3>
+        <p class="modal-subtitle">GOLDEN ROSE MAGIC SCHEME (GRMS) - TERMS &amp; CONDITIONS</p>
         <ol>
-            <li>For Enrollment in Golden Rose Magic Scheme (GRMS) you must duly fill in & sign the application form and deposit it at the Showroom with two photographs and a copy of any one identity card document: - (i.e Voter ID card/ PAN/ DL/Adhar Card/ Passport/ Credit card with photo ID.) And you have to collect the Passbook which you keep in safe custody.</li>
-            <li>Terms used are as following: Monthly Installment is the amount to be given by participants to Suman Jewellers every month to continue the scheme. Principle Amount is the total amount paid by participants of the scheme. Interest Amount is the amount will be given as lum sum amount as an interest after the maturity of the scheme for non winners. Pre Matured when as participant do not want to continue the scheme due to any unavoidable conditions. Winner who is wins the amount during the draw. GRMS -Golden Rose Magic Scheme</li>
-            <li>In case, the passbook lost, there will be charge of Rs.50/- on account of issue a new passbook.</li>
-            <li>The GRMS will start on the completion of 100 members and the tenure of scheme will be for 11 months. Every month there will be a draw and it will continue for 11 months continuously up to maturity of scheme. The draw of GRMS will be held in between 21th-25th of every calendar month.</li>
-            <li>Every month one winner of the scheme will get the Rs.15,000/- (in case monthly installment is Rs.8,000/-) or Rs.10,000/- (in case monthly installment is Rs.5,000/-). The amount will added on maturity to the principal amount after 11 months. It will continue for 11 months (i.e. one winner every month).</li>
-            <li>Further the scheme will continue for that winner and the winner will also eligible for further draws to win the amount in later draws upto maturity of the scheme. Any participant including winner have the chance to win the amount of Rs. 15,000/- or Rs.10,000/- again. It will remain the same for whole scheme period.</li>
-            <li>You are agreed and have no objection on calling or SMS (Short Message Service) or WhatsApp on mentioned Phone Nos. in the Passbook.</li>
-            <li>You are requested to attend the GRMS Draw to check the whole process of Draw is fair and open to each customer. After the GRMS Draw, Suman Jewellers will not be responsible for any objection about the GRMS Draw.</li>
-            <li>You requested to inform in advance about your attendance for the GRMS Draw by 18-20 of each month. Draw will be held in between day 21th-25th of each month. Every month you have to inform about your attendance for GRMS Draw and you have to get the information about the draw date, timing and place.</li>
-            <li>The Monthly Installment amount will be as the scheme opted. The Interest Amount is not applicable in case of the winner wins the draw. The Interest Amount is applicable only in case the participant dose not win any amount during draw.<br>
-                (i) If you choose the scheme of Rs. 8,000/- then your monthly installment will be Rs. 8,000/-. The Maturity Amount will be sum of 11 monthly installments plus Interest Amount (Rs.3,000/-) i.e. 11 X 8,000 = Rs.88,000 + 3,000 = Rs.91,000/-.<br>
-                (ii) If you choose the scheme of Rs. 5,000/- then your monthly installment will be Rs. 5,000/-. The Maturity Amount will be sum of 11 monthly installments plus Interest Amount (Rs.2,000/-) i.e. 11 X 5,000 = Rs.55,000 + 2,000 = Rs.57,000/-.
+            <li><strong>Enrollment:</strong> To enroll in the Golden Rose Magic Scheme (GRMS), a participant must duly fill out and sign the application form (online or offline), confirming that the participant agrees to all the Terms &amp; Conditions of GRMS. Submit it at the showroom along with two photographs and a copy of one valid identity document issued by the Government of India (Voter ID card, PAN card, Driving License, Aadhaar Card, Passport, etc.). Upon enrollment, an online e-Passbook will be generated on the Suman Jewellers website. After logging in with the participant's credentials, the participant can view all of the participant's GRMS passbook details. The participant may also collect a physical passbook if required and keep it in safe custody.</li>
+
+            <li><strong>Definitions:</strong> <strong>GRMS:</strong> Golden Rose Magic Scheme. | <strong>Monthly Installment:</strong> The fixed amount paid by a participant to Suman Jewellers every month to continue the scheme. | <strong>Principal Amount:</strong> The total amount paid by a participant toward the scheme. | <strong>Bonus Amount:</strong> The lump-sum benefit given upon maturity of the scheme to non-winners. | <strong>Pre-Matured:</strong> When a participant discontinues the scheme before maturity due to unavoidable circumstances or missed payments. | <strong>Winner:</strong> A participant who wins the prize amount during a monthly draw. | <strong>Website:</strong> Suman Jewellers official website. | <strong>e-Passbook:</strong> Digital passbook accessible via login on the Suman Jewellers website. | <strong>Gold:</strong> 22K Gold. | <strong>Member / Participant:</strong> An individual enrolled in the GRMS.</li>
+
+            <li><strong>Lost Passbook:</strong> If the physical passbook is lost, a replacement fee of Rs. 100/- will be charged to issue a new passbook.</li>
+
+            <li><strong>Scheme Tenure &amp; Draw Schedule:</strong> The GRMS will commence upon the enrollment of 100 members and will run for a continuous tenure of 11 months until maturity. A draw will be held every month between the 21st and 25th of each calendar month on working days (dates for the draw may vary due to unavoidable circumstances).</li>
+
+            <li><strong>Monthly Draw Prize:</strong> Every month, one winner will receive Rs. 15,000/- (for the Rs. 8,000/- monthly installment plan) or Rs. 10,000/- (for the Rs. 5,000/- monthly installment plan). This prize amount will be added to the principal amount upon maturity after 11 months.</li>
+
+            <li><strong>Multiple Wins:</strong> Winning a monthly draw does not disqualify a participant from future draws. Every active participant, including previous winners, remains eligible to win Rs. 15,000/- or Rs. 10,000/- again in subsequent draws until the scheme matures.
+                <table class="tc-table">
+                    <thead>
+                        <tr>
+                            <th>Plan Tier</th>
+                            <th>Monthly Installment</th>
+                            <th>Prize Per Win</th>
+                            <th>Eligibility After Winning</th>
+                            <th>Maximum Wins Allowed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Plan A</td>
+                            <td>Rs. 8,000/-</td>
+                            <td>Rs. 15,000/-</td>
+                            <td>Remains eligible for all remaining monthly draws</td>
+                            <td>Unlimited (up to 11 draws)</td>
+                        </tr>
+                        <tr>
+                            <td>Plan B</td>
+                            <td>Rs. 5,000/-</td>
+                            <td>Rs. 10,000/-</td>
+                            <td>Remains eligible for all remaining monthly draws</td>
+                            <td>Unlimited (up to 11 draws)</td>
+                        </tr>
+                    </tbody>
+                </table>
             </li>
-            <li>You must pay the first installment by cash or card only at our Showroom. The subsequent monthly installment payments can be made through Cash /Cheques /Post Dated Cheques (PDC) /Demand Draft/ ECS only.</li>
-            <li>You can pay amount in the multiples of monthly installments of the scheme opted for GRMS. The due date will be 15th of every calendar month.</li>
-            <li>Only one cheque per account per month will be accepted. In case of dishonor of cheque Rs.250/- will be charged per dishonored transaction.</li>
-            <li>The Suman Jewellers will not be responsible or liable to send reminders for installment payment to any customers.</li>
-            <li>You must pay your monthly installment continuously for the entire duration in order to be eligible for the Draw of GRMS.</li>
-            <li>In case if you missed 3 monthly installments your enrollment for the scheme will be over or got pre-matured and you have to purchase the jewellery for that amount which you have paid. No cash payment will be refunded in any circumstances.</li>
-            <li>In case of any pre-payment before due date, amount will be adjusted against future installments without additional benefits.</li>
-            <li>The price of jewellery shall be on the actual rate at the time of delivery and not on the date of enrollment.</li>
-            <li>On maturity of scheme you have to purchase the jewellery at least the amount equal to Maturity Amount.</li>
-            <li>Cash will not be refunded under any circumstances and balance cannot be transferred.</li>
-            <li>You can purchase your choice of jewellery or customized requirement after maturity date.</li>
-            <li>GRMS is a jewellery purchase scheme. Customers are not eligible to purchase Gold & Silver Coins or Bars.</li>
-            <li>Customers on pre-mature closure will be allowed to purchase jewellery only for the amount paid without benefits.</li>
-            <li>GST/Vat & other statutory levies and usual making charges will be charged as applicable.</li>
-            <li>Only the account holder or his/her nominee will be eligible to buy jewellery with Passbook and ID proof.</li>
-            <li>Suman Jewellers reserves the right to alter, amend, add or delete part or all of the privileges of the scheme without prior notice.</li>
-            <li>Suman Jewellers is the sole sponsor of the GRMS and reserves the right to suspend the scheme at any time.</li>
-            <li>The liability of Suman Jewellers is limited to monthly installment amount paid and accruing bonus.</li>
-            <li>Any condition not explicitly covered would be at the discretion of Suman Jewellers and final.</li>
-            <li>All disputes are subject to exclusive jurisdiction of the competent courts in Gurgaon only.</li>
-            <li>In case of any changes in existing laws, rules, Act regulations, GST/VAT etc., customers are required to comply accordingly.</li>
+
+            <li><strong>Communication Consent:</strong> By enrolling, a participant agrees and has no objection to receiving calls, SMS, or WhatsApp messages from Suman Jewellers on the phone numbers listed in the passbook.</li>
+
+            <li><strong>Draw Attendance &amp; Fairness:</strong> Participants are encouraged to attend the GRMS draw to verify that the process is fair and transparent. Once a draw is completed, Suman Jewellers will not entertain any objections regarding that draw.</li>
+
+            <li><strong>Prior Intimation for Draw Attendance:</strong> To attend the draw (held between the 21st and 25th), a participant must inform the showroom in advance between the 18th and 20th of each month and confirm the exact date, time, and venue.</li>
+
+            <li><strong>Bonus Applicability:</strong> The monthly installment depends on the plan chosen. The Bonus Amount applies only if a participant does not win any amount in the monthly draws:<br>
+                <strong>Plan A:</strong> Rs. 8,000/- monthly instalment - if a participant chooses the Rs. 8,000/- monthly installment, the total value for non-winners will be the sum of 11 installments plus Rs. 3,000/- bonus: (11 &times; Rs. 8,000) + Rs. 3,000 = Rs. 91,000/- (Rupees Ninety-One Thousand Only).<br>
+                <strong>Plan B:</strong> Rs. 5,000/- monthly instalment - if a participant chooses the Rs. 5,000/- monthly installment, the total value for non-winners will be the sum of 11 installments plus Rs. 2,000/- bonus: (11 &times; Rs. 5,000) + Rs. 2,000 = Rs. 57,000/- (Rupees Fifty-Seven Thousand Only).
+                <table class="tc-table">
+                    <thead>
+                        <tr>
+                            <th>Plan Tier</th>
+                            <th>Monthly Installment</th>
+                            <th>Total Principal (11 Months)</th>
+                            <th>Non-Winner Bonus</th>
+                            <th>Total Maturity Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Plan A</td>
+                            <td>Rs. 8,000/-</td>
+                            <td>Rs. 88,000/-</td>
+                            <td>Rs. 3,000/-</td>
+                            <td>Rs. 91,000/-</td>
+                        </tr>
+                        <tr>
+                            <td>Plan B</td>
+                            <td>Rs. 5,000/-</td>
+                            <td>Rs. 55,000/-</td>
+                            <td>Rs. 2,000/-</td>
+                            <td>Rs. 57,000/-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </li>
+
+            <li><strong>Payment Modes &amp; Receipts:</strong> The installment can be paid via UPI, online transfer, cash, or card. Subsequent installments may be paid via UPI, Net Banking, Cash, Cheque, Post-Dated Cheque (PDC), Demand Draft, or ECS. Cash payments must be made strictly at the showroom cash counter. Always collect a computerized receipt and ensure the entry is updated in the participant's e-Passbook or physical passbook. Suman Jewellers is not responsible for payments handed over to any individual outside the cash counter.</li>
+
+            <li><strong>Due Date &amp; Online Payments:</strong> Installments are due on or before the 20th of every calendar month and may be paid in multiples of the chosen installment amount. If paying online via UPI, Net Banking, ECS, or NEFT, the participant must share the transaction receipt copy or screenshot with the showroom on time, or upload it after logging into the participant's user account. <em>Note: Any payment made after the due date (20th) will not be considered eligible for that month's draw.</em></li>
+
+            <li><strong>Cheque Rules &amp; Dishonor Charges:</strong> Only one local cheque per account per month will be accepted (no outstation cheques). Account credit is subject to cheque realization. In case of cheque dishonor, a penalty of Rs. 500/- per transaction will apply, which must be paid in cash at the showroom along with the next installment (this penalty will not count toward the installment amount).</li>
+
+            <li><strong>Payment Reminders:</strong> Suman Jewellers is not obligated or liable to send payment reminders to customers.</li>
+
+            <li><strong>Draw Eligibility &amp; Missed Installments:</strong> Continuous monthly payment is mandatory to qualify for the monthly draw. Missing an installment disqualifies the participant from that month's draw. The participant will regain eligibility for subsequent draws only after clearing all pending dues.</li>
+
+            <li><strong>Account Termination on 3 Missed Installments:</strong> Missing 3 monthly installments will automatically terminate (pre-mature) the participant's enrollment. In such cases, the participant must purchase jewellery worth the principal amount already paid. No cash refund will be given under any circumstances.</li>
+
+            <li><strong>Advance / Pre-Payment:</strong> Any advance payment made before the due date will be adjusted against future installments as they fall due. Pre-payment does not entitle the participant to any extra benefits or an earlier maturity/purchase date.</li>
+
+            <li><strong>Price Hike Protection (22K Gold Purchase):</strong> Upon each installment payment, the participant will be credited with 22K gold equivalent to that installment amount based on the prevailing 22K gold rate on the same day. Say for example, if a participant pays Rs. 8,000/- on the 10th of the month and the 22K gold rate on that day is Rs. 114,550/- per 10 grams, the participant will get 0.6983 grams of 22K gold credited to the participant's e-Passbook. Each time a participant pays an installment, the corresponding 22K gold weight will be credited to the participant's e-Passbook.</li>
+
+            <li><strong>Maturity &amp; Maturity Calculations:</strong> After the final draw of GRMS is held upon completion of 11 months of the scheme tenure:<br>
+                - <strong>Winners:</strong> Will receive extra gold equivalent to their winning amount along with the 22K gold purchased during the scheme tenure.<br>
+                - <strong>Non-Winners:</strong> Will receive extra gold equivalent to their bonus amount along with the 22K gold purchased during the scheme tenure.
+            </li>
+
+            <li><strong>Average Rate Calculation on Maturity:</strong> On maturity of the GRMS scheme, an average rate of 22K gold will be calculated based on the gold purchased by the participant during the scheme tenure (Total Amount Paid &divide; Total 22K Gold Purchased during the scheme). The participant will be able to purchase jewellery at the current rate or the average rate of 22K gold, whichever is higher.</li>
+
+            <li><strong>Jewellery Purchase &amp; Different Karat Conversions:</strong> If the participant purchases jewellery of a different karatage (e.g., 20K, 18K, 14K, or 9K), the rate will be calculated proportionally based on the 22K gold rate. Formula Example (for 18K): (22K Gold Rate &divide; 22) &times; 18. Participants must pay making charges, wastage, GST/VAT, and charges for any intricate work in the jewellery separately, as these charges are not included in the gold rate.</li>
+
+            <li><strong>Minimum Purchase at Maturity:</strong> Upon maturity, a participant must purchase jewellery worth at least the total Maturity Amount. If a participant's purchase exceeds the Maturity Amount, the balance must be paid as per the final bill.</li>
+
+            <li><strong>No Cash Refunds or Account Transfers:</strong> Cash refunds are strictly not permitted under any circumstances. Balances cannot be transferred to another account belonging to the participant or any other customer.</li>
+
+            <li><strong>Deferred Purchases:</strong> After maturity, a participant may buy ready-made or customized jewellery from the showroom at any time. However, no extra bonus or benefits will accrue if a participant delays the purchase.</li>
+
+            <li><strong>Eligible Jewellery Items:</strong> GRMS is strictly a jewellery purchase scheme. Customers cannot purchase Gold or Silver Coins or Bars under this scheme. Redemption is valid only for Diamond, Kundan, Jadau, Gold, or Silver jewellery.</li>
+
+            <li><strong>Pre-Mature Closure:</strong> On pre-mature closure, customers may only purchase jewellery equal to the principal amount already deposited, without any bonus benefits. No cash refund will be issued.</li>
+
+            <li><strong>Taxes &amp; Making Charges:</strong> GST, VAT, other statutory levies, and standard making charges will apply as per prevailing rules at the time of billing.</li>
+
+            <li><strong>Redemption Verification:</strong> Only the account holder or their registered nominee is eligible to redeem jewellery under GRMS. Presenting the earlier submitted valid ID proof is mandatory at the time of purchase.</li>
+
+            <li><strong>Right to Amend:</strong> Suman Jewellers reserves the right to alter, amend, add, or delete any or all terms and privileges of the scheme without prior notice.</li>
+
+            <li><strong>Right to Suspend:</strong> Suman Jewellers is the sole sponsor of GRMS and reserves the right to suspend the scheme at any time. In such an event, participants may purchase showroom items equal to the total amount paid up to that date; no bonuses shall be granted under such circumstance.</li>
+
+            <li><strong>Limitation of Liability:</strong> Suman Jewellers' liability under GRMS is strictly limited to the installments paid by the participant and the accrued bonus/prize as per scheme rules, without any further warranty or assurance.</li>
+
+            <li><strong>Company Discretion:</strong> Any matter or condition not explicitly covered in these terms will be decided at the sole discretion of Suman Jewellers, and such decision shall be final and binding.</li>
+
+            <li><strong>Jurisdiction:</strong> All disputes are subject to the exclusive jurisdiction of the competent courts in Gurugram (Gurgaon) only.</li>
+
+            <li><strong>Regulatory Compliance:</strong> In the event of any changes in laws, regulations, or tax structures (such as GST/VAT) by government or regulatory authorities, customers must comply with the updated requirements.</li>
         </ol>
+
+        <div class="tc-declaration">
+            <strong>CUSTOMER DECLARATION &amp; ACKNOWLEDGEMENT</strong><br>
+            I have read, understood, and agree to abide by all the Terms &amp; Conditions of the Golden Rose Magic Scheme (GRMS) stated above.
+        </div>
     </div>
 </div>
 
@@ -578,6 +726,7 @@
             const formData = {
                 action: "register",
                 accountHolderName: document.getElementById("accountHolderName").value.trim(),
+                emailId: document.getElementById("emailId").value.trim(),
                 mobileNumber: document.getElementById("mobileNumber").value.trim(),
                 mobileNumber2: document.getElementById("mobileNumber2").value.trim(),
                 relationType: document.getElementById("relationType").value,
