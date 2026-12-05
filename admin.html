@@ -136,6 +136,7 @@
             color: var(--primary-color);
             font-weight: 600;
             text-decoration: underline;
+            cursor: pointer;
         }
 
         #loading {
@@ -143,6 +144,63 @@
             font-weight: 600;
             color: var(--primary-color);
             margin: 20px 0;
+        }
+
+        .status-banner {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+
+        .status-error {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+
+        /* Photo Preview Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.65);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 90%;
+            max-height: 90vh;
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 75vh;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        .close-btn {
+            margin-top: 12px;
+            display: inline-block;
         }
     </style>
 </head>
@@ -153,7 +211,7 @@
 
     <!-- Top Customization Panel -->
     <div class="customization-panel">
-        <h3>⚙️ Scheme Amount & Bonus Customization</h3>
+        <h3>Scheme Amount & Bonus Customization</h3>
         <div class="config-grid">
             <div class="config-item">
                 <label>Plan 1 Installment (₹) <span class="req">*</span></label>
@@ -185,6 +243,7 @@
             </div>
         </div>
         <button id="saveSettingsBtn" onclick="saveSchemeSettings()">Save Scheme Settings</button>
+        <div id="settingsStatus" class="status-banner"></div>
     </div>
 
     <!-- Registrations Report Section -->
@@ -205,8 +264,37 @@
     </div>
 </div>
 
+<!-- Photo Preview Modal -->
+<div id="photoModal" class="modal" onclick="closePhotoModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 id="photoModalTitle" style="margin-top:0; color:#5d4037;">ID Photo Preview</h3>
+        <img id="photoPreviewImg" src="" alt="ID Document">
+        <br>
+        <button class="close-btn" onclick="document.getElementById('photoModal').style.display='none'">Close</button>
+    </div>
+</div>
+
 <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4LhW5D53qrT-jHoHQ3FM5Q20OasmtI5MpOTjUMYXGt81jrv6NvS2UolumDA4iDHwW/exec";
+
+    function showSettingsStatus(msg, isSuccess) {
+        const el = document.getElementById("settingsStatus");
+        el.textContent = msg;
+        el.className = "status-banner " + (isSuccess ? "status-success" : "status-error");
+        el.style.display = "block";
+    }
+
+    function openPhotoModal(src, title) {
+        document.getElementById("photoModalTitle").textContent = title || "ID Photo Preview";
+        document.getElementById("photoPreviewImg").src = src;
+        document.getElementById("photoModal").style.display = "flex";
+    }
+
+    function closePhotoModal(e) {
+        if (e.target.id === "photoModal") {
+            document.getElementById("photoModal").style.display = "none";
+        }
+    }
 
     function fetchSettings() {
         fetch(`${SCRIPT_URL}?action=getSettings`)
@@ -230,6 +318,7 @@
         const btn = document.getElementById("saveSettingsBtn");
         btn.disabled = true;
         btn.textContent = "Saving...";
+        document.getElementById("settingsStatus").style.display = "none";
 
         const payload = {
             action: "updateSettings",
@@ -249,16 +338,30 @@
         })
         .then(res => res.json())
         .then(response => {
-            alert(response.message || "Settings updated!");
+            if (response.status === "success") {
+                showSettingsStatus(response.message || "Settings updated!", true);
+            } else {
+                showSettingsStatus(response.message || "Failed to update settings.", false);
+            }
         })
         .catch(err => {
             console.error(err);
-            alert("Failed to update settings.");
+            showSettingsStatus("Failed to update settings.", false);
         })
         .finally(() => {
             btn.disabled = false;
             btn.textContent = "Save Scheme Settings";
         });
+    }
+
+    function formatCellValue(header, val) {
+        if (header === "Timestamp" && val) {
+            const d = new Date(val);
+            if (!isNaN(d.getTime())) {
+                return d.toLocaleString('en-IN');
+            }
+        }
+        return val;
     }
 
     function fetchRegistrations() {
@@ -295,11 +398,17 @@
                     const tr = document.createElement("tr");
                     headers.forEach(header => {
                         const td = document.createElement("td");
-                        const val = row[header] !== undefined ? String(row[header]) : "";
-                        if (val.startsWith("http")) {
-                            td.innerHTML = `<a href="${val}" target="_blank" class="id-link">View ID Photo</a>`;
+                        const rawVal = row[header] !== undefined && row[header] !== null ? String(row[header]) : "";
+                        if (rawVal.startsWith("data:image")) {
+                            const link = document.createElement("a");
+                            link.className = "id-link";
+                            link.textContent = "View ID Photo";
+                            link.onclick = () => openPhotoModal(rawVal, header);
+                            td.appendChild(link);
+                        } else if (rawVal.startsWith("http")) {
+                            td.innerHTML = `<a href="${rawVal}" target="_blank" class="id-link">View ID Photo</a>`;
                         } else {
-                            td.textContent = val;
+                            td.textContent = formatCellValue(header, rawVal);
                         }
                         tr.appendChild(td);
                     });
