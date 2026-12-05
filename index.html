@@ -224,6 +224,28 @@
             font-weight: 600;
         }
 
+        .status-msg {
+            display: none;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+
+        .status-error {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+
         .footer-note {
             text-align: center;
             margin-top: 20px;
@@ -335,7 +357,8 @@
         </div>
 
         <button type="submit" class="btn-submit">Submit Application</button>
-        <div id="loading">Uploading IDs & submitting your application... Please wait.</div>
+        <div id="loading">Compressing IDs & submitting your application... Please wait.</div>
+        <div id="statusMsg" class="status-msg"></div>
     </form>
 
     <div style="text-align: center;">
@@ -451,24 +474,73 @@
 
     openBtn.onclick = function() {
         modal.style.display = "flex";
-    }
+    };
     closeBtn.onclick = function() {
         modal.style.display = "none";
-    }
+    };
     window.onclick = function(event) {
         if (event.target == modal) {
             modal.style.display = "none";
         }
+    };
+
+    // Compress image so Base64 always stays safely under Google Sheets 50,000-character cell limit
+    function compressImageToBase64(file) {
+        return new Promise((resolve, reject) => {
+            if (!file) {
+                reject(new Error("Please select an image file."));
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    let maxDim = 650;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxDim) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        }
+                    } else {
+                        if (height > maxDim) {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    let quality = 0.65;
+                    let dataUrl = canvas.toDataURL("image/jpeg", quality);
+
+                    // Further reduce quality if still above 42,000 characters
+                    while (dataUrl.length > 42000 && quality > 0.2) {
+                        quality -= 0.1;
+                        dataUrl = canvas.toDataURL("image/jpeg", quality);
+                    }
+
+                    resolve(dataUrl);
+                };
+                img.onerror = () => reject(new Error("Invalid image file."));
+                img.src = event.target.result;
+            };
+            reader.onerror = () => reject(new Error("Failed to read file."));
+            reader.readAsDataURL(file);
+        });
     }
 
-    // Convert File to Base64
-    function fileToBase64(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = error => reject(error);
-        });
+    function showStatus(msg, isSuccess) {
+        const statusDiv = document.getElementById("statusMsg");
+        statusDiv.textContent = msg;
+        statusDiv.className = "status-msg " + (isSuccess ? "status-success" : "status-error");
+        statusDiv.style.display = "block";
     }
 
     // Form submission logic
@@ -477,7 +549,9 @@
         
         const submitBtn = document.querySelector(".btn-submit");
         const loadingDiv = document.getElementById("loading");
+        const statusDiv = document.getElementById("statusMsg");
 
+        statusDiv.style.display = "none";
         submitBtn.style.display = "none";
         loadingDiv.style.display = "block";
 
@@ -485,26 +559,26 @@
             const custFile = document.getElementById("customerIdFile").files[0];
             const nomFile = document.getElementById("nomineeIdFile").files[0];
 
-            const customerIdBase64 = await fileToBase64(custFile);
-            const nomineeIdBase64 = await fileToBase64(nomFile);
+            const customerIdBase64 = await compressImageToBase64(custFile);
+            const nomineeIdBase64 = await compressImageToBase64(nomFile);
 
             const selectedAmt = Number(document.getElementById("monthlyInstallment").value);
             const bonusAmt = (selectedAmt === Number(schemeConfig.Plan1_Amount)) ? Number(schemeConfig.Plan1_Bonus) : Number(schemeConfig.Plan2_Bonus);
 
             const formData = {
                 action: "register",
-                accountHolderName: document.getElementById("accountHolderName").value,
-                mobileNumber: document.getElementById("mobileNumber").value,
-                mobileNumber2: document.getElementById("mobileNumber2").value,
+                accountHolderName: document.getElementById("accountHolderName").value.trim(),
+                mobileNumber: document.getElementById("mobileNumber").value.trim(),
+                mobileNumber2: document.getElementById("mobileNumber2").value.trim(),
                 relationType: document.getElementById("relationType").value,
-                spouseParentName: document.getElementById("spouseParentName").value,
-                dob: document.getElementById("dob").value,
-                idProof: document.getElementById("idProof").value,
+                spouseParentName: document.getElementById("spouseParentName").value.trim(),
+                dob: document.getElementById("dob").value.trim(),
+                idProof: document.getElementById("idProof").value.trim(),
                 customerIdBase64: customerIdBase64,
-                address: document.getElementById("address").value,
-                nomineeName: document.getElementById("nomineeName").value,
-                nomineeMobile: document.getElementById("nomineeMobile").value,
-                nomineeMobile2: document.getElementById("nomineeMobile2").value,
+                address: document.getElementById("address").value.trim(),
+                nomineeName: document.getElementById("nomineeName").value.trim(),
+                nomineeMobile: document.getElementById("nomineeMobile").value.trim(),
+                nomineeMobile2: document.getElementById("nomineeMobile2").value.trim(),
                 nomineeIdBase64: nomineeIdBase64,
                 monthlyInstallment: selectedAmt,
                 tenureMonths: Number(schemeConfig.Tenure_Months || 11),
@@ -521,15 +595,15 @@
             
             const result = await res.json();
             if (result.status === "success") {
-                alert("Enrollment submitted successfully! Your IDs and details have been recorded.");
+                showStatus("Enrollment submitted successfully! Your IDs and details have been recorded.", true);
                 document.getElementById("enrollmentForm").reset();
                 document.getElementById("calcSummary").style.display = "none";
             } else {
-                alert("Error: " + result.message);
+                showStatus("Error: " + (result.message || "Submission failed."), false);
             }
         } catch (error) {
             console.error("Error:", error);
-            alert("An error occurred while submitting. Please try again.");
+            showStatus("An error occurred while submitting: " + error.message, false);
         } finally {
             submitBtn.style.display = "block";
             loadingDiv.style.display = "none";
