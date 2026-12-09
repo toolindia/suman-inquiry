@@ -401,12 +401,22 @@
         <div class="checkbox-group">
             1. All the above informations are true and correct.<br>
             2. I/We have read all the Terms & Conditions and agreed.<br>
-            3. I have No objection on SMS or Calling on mentioned Phone Numbers.
+            3. I have no objection to receiving SMS, Calling, and WhatsApp communication on the mentioned phone numbers.
         </div>
 
         <button type="submit" class="btn-submit">Submit Application</button>
         <div id="loading">Compressing IDs & submitting your application... Please wait.</div>
         <div id="statusMsg" class="status-msg"></div>
+        <div id="successRedirectCard" style="display:none; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:18px; margin-top:16px; text-align:center;">
+            <div style="font-size:16px; font-weight:700; color:#166534; margin-bottom:6px;">Application Submitted Successfully</div>
+            <p style="font-size:13.5px; color:#1e293b; line-height:1.55; margin:0 0 14px 0;">
+                Thank you for applying to the <strong>Golden Rose Magic Scheme (GRMS)</strong>. Verification and account activation will take <strong>2–3 working days</strong>. Our team will notify you once your e-Passbook is active.
+            </p>
+            <a href="https://www.sumanjewellers.co.in/" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#795548; color:#ffffff; text-decoration:none; font-weight:700; font-size:14px; padding:11px 22px; border-radius:8px; box-shadow:0 3px 10px rgba(0,0,0,0.12);">
+                <span>Go to Homepage</span>
+                <span style="font-size:16px; line-height:1;">&rarr;</span>
+            </a>
+        </div>
     </form>
 
     <div style="text-align: center;">
@@ -620,7 +630,7 @@
         box.innerHTML = `
             <strong>Scheme Calculation (${months} Months):</strong><br>
             Principal (${months} × ₹${val.toLocaleString('en-IN')}): <strong>₹${principal.toLocaleString('en-IN')}</strong> + 
-            Interest Bonus: <strong>₹${bonus.toLocaleString('en-IN')}</strong> = 
+            Maturity Bonus: <strong>₹${bonus.toLocaleString('en-IN')}</strong> = 
             Maturity Value: <strong>₹${maturity.toLocaleString('en-IN')}/-</strong>
         `;
     }
@@ -754,9 +764,10 @@
             
             const result = await safeParseJson(res);
             if (result.status === "success") {
-                showStatus("Enrollment submitted successfully! Your IDs and details have been recorded.", true);
                 document.getElementById("enrollmentForm").reset();
                 document.getElementById("calcSummary").style.display = "none";
+                document.getElementById("enrollmentForm").style.display = "none";
+                document.getElementById("successRedirectCard").style.display = "block";
             } else {
                 showStatus("Error: " + (result.message || "Submission failed."), false);
             }
