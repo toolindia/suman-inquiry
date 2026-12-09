@@ -537,10 +537,7 @@
                     <label>Staff Referral Code <span class="req">*</span></label>
                     <input type="text" id="appReferralCode" value="DIRECT" required style="font-family:monospace; text-transform:uppercase;">
                 </div>
-                <div class="full-span">
-                    <label>GRMS Apps Script Web App URL <span class="req">*</span></label>
-                    <input type="url" id="appGrmsScriptUrl" required placeholder="https://script.google.com/macros/s/.../exec" style="font-family:monospace; font-size:11px; background:#fffbeb;">
-                </div>
+                <input type="hidden" id="appGrmsScriptUrl">
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" onclick="document.getElementById('approveGrmsModal').style.display='none'">Cancel</button>
@@ -569,10 +566,12 @@
     // Standalone Form Apps Script URL
     const FORM_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwuv8bQCN05EGsePYS0Rz4Q7xeFsxNregKpsGGpwtWJFzn75OS2g2Z2sD5PUIEUqNqu/exec";
 
-    // Default GRMS Apps Script URL (also dynamically loads groups-config.json if hosted alongside)
-    const DEFAULT_GRMS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyds-Y0vhWOc4S2HnQUQGaiuKRo3n_F8vL8LiVsfw0hEZpEvKjubDosJNxv-_xwotkoEQ/exec";
+    const DEFAULT_GRMS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxD3FOJ76mshpvNV9oQf7jnQ1K4idYXqYTSCnxt6rjSQG-B9F4lizWEVXJ9746pSxKm/exec";
 
-    let grmsGroupsMap = { "22": DEFAULT_GRMS_SCRIPT_URL };
+    let grmsGroupsMap = {
+        "22": "https://script.google.com/macros/s/AKfycbyds-Y0vhWOc4S2HnQUQGaiuKRo3n_F8vL8LiVsfw0hEZpEvKjubDosJNxv-_xwotkoEQ/exec",
+        "23": "https://script.google.com/macros/s/AKfycbxD3FOJ76mshpvNV9oQf7jnQ1K4idYXqYTSCnxt6rjSQG-B9F4lizWEVXJ9746pSxKm/exec"
+    };
     let allRegistrations = [];
     let pendingGrmsEnrollmentPayload = null;
     let pendingFormRowIndex = null;
