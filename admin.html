@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Suman Jewellers GRMS</title>
+    <title>Admin Dashboard - Suman Jewellers GRMS Forms</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         :root {
             --primary-color: #795548;
             --primary-dark: #5d4037;
             --accent-color: #d4af37;
+            --maroon: #800020;
             --bg-color: #fcf8f2;
             --card-bg: #ffffff;
             --text-color: #333333;
@@ -23,7 +25,7 @@
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1280px;
             margin: 0 auto;
             background: var(--card-bg);
             padding: 25px;
@@ -38,14 +40,13 @@
             margin-top: 0;
         }
 
-        /* Top Scheme Customization Section */
         .customization-panel {
             background-color: #fcf8f2;
             border: 1px solid #e6d5b8;
             border-left: 4px solid var(--accent-color);
             padding: 18px;
             border-radius: 8px;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
 
         .customization-panel h3 {
@@ -56,7 +57,7 @@
 
         .config-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 12px;
             margin-bottom: 12px;
         }
@@ -73,18 +74,38 @@
             color: #d32f2f;
         }
 
-        .config-item input {
+        .config-item input, .modal-grid input, .modal-grid select, .modal-grid textarea, .filter-bar input, .filter-bar select {
             width: 100%;
             padding: 8px 10px;
             border: 1px solid #ccc;
-            border-radius: 5px;
+            border-radius: 6px;
             box-sizing: border-box;
             font-size: 13px;
         }
 
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 10px;
+            background: #f9f6f0;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #e6d5b8;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .filter-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .actions {
-            margin-bottom: 20px;
+            margin-bottom: 14px;
             display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
             justify-content: space-between;
             align-items: center;
         }
@@ -93,16 +114,68 @@
             background-color: var(--primary-color);
             color: white;
             border: none;
-            padding: 10px 16px;
+            padding: 9px 15px;
             border-radius: 6px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.3s;
+            transition: background 0.2s;
         }
 
         button:hover {
             background-color: var(--primary-dark);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-approve {
+            background-color: #15803d;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+        .btn-approve:hover { background-color: #166534; }
+
+        .btn-edit {
+            background-color: #1e293b;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+        .btn-edit:hover { background-color: #0f172a; }
+
+        .btn-delete {
+            background-color: #b91c1c;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+        .btn-delete:hover { background-color: #991b1b; }
+
+        .btn-pdf {
+            background-color: var(--maroon);
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+        .btn-pdf:hover { background-color: #600018; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+        .badge-approved {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #22c55e;
         }
 
         .table-responsive {
@@ -112,13 +185,13 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 8px;
             font-size: 13px;
         }
 
         th, td {
             border: 1px solid #ddd;
-            padding: 10px 12px;
+            padding: 9px 11px;
             text-align: left;
             white-space: nowrap;
         }
@@ -167,7 +240,7 @@
             border: 1px solid #ef9a9a;
         }
 
-        /* Photo Preview Modal */
+        /* Modals */
         .modal {
             display: none;
             position: fixed;
@@ -178,47 +251,77 @@
             height: 100%;
             background-color: rgba(0,0,0,0.65);
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
+            padding: 24px 12px;
+            overflow-y: auto;
+            box-sizing: border-box;
         }
 
         .modal-content {
             background: #ffffff;
-            padding: 20px;
-            border-radius: 8px;
-            max-width: 90%;
-            max-height: 90vh;
-            text-align: center;
+            padding: 22px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 620px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
             position: relative;
+            border-top: 4px solid var(--accent-color);
         }
 
         .modal-content img {
             max-width: 100%;
-            max-height: 75vh;
+            max-height: 70vh;
             border-radius: 6px;
             border: 1px solid #ddd;
         }
 
-        .close-btn {
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
             margin-top: 12px;
-            display: inline-block;
+        }
+        .modal-grid .full-span {
+            grid-column: 1 / -1;
+        }
+        .modal-grid label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+        .btn-cancel {
+            background-color: #64748b;
+        }
+        .btn-cancel:hover {
+            background-color: #475569;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Suman Jewellers - GRMS Admin Dashboard</h2>
+    <h2>Suman Jewellers - GRMS Enrollment Applications Admin</h2>
 
-    <!-- Top Customization Panel -->
+    <!-- Top Scheme Customization Panel -->
     <div class="customization-panel">
-        <h3>⚙️ Scheme Amount & Bonus Customization</h3>
+        <h3>Scheme Amount &amp; Bonus Customization</h3>
         <div class="config-grid">
             <div class="config-item">
                 <label>Plan 1 Installment (₹) <span class="req">*</span></label>
                 <input type="number" id="Plan1_Amount" value="8000" required>
             </div>
             <div class="config-item">
-                <label>Plan 1 Interest Bonus (₹) <span class="req">*</span></label>
+                <label>Plan 1 Bonus (₹) <span class="req">*</span></label>
                 <input type="number" id="Plan1_Bonus" value="3000" required>
             </div>
             <div class="config-item">
@@ -230,7 +333,7 @@
                 <input type="number" id="Plan2_Amount" value="5000" required>
             </div>
             <div class="config-item">
-                <label>Plan 2 Interest Bonus (₹) <span class="req">*</span></label>
+                <label>Plan 2 Bonus (₹) <span class="req">*</span></label>
                 <input type="number" id="Plan2_Bonus" value="2000" required>
             </div>
             <div class="config-item">
@@ -246,18 +349,57 @@
         <div id="settingsStatus" class="status-banner"></div>
     </div>
 
-    <!-- Registrations Report Section -->
+    <!-- Registrations Report Header -->
     <div class="actions">
-        <p style="margin:0;">Live view of customer enrollment submissions stored in Google Sheets.</p>
-        <button onclick="fetchRegistrations()">Refresh Data</button>
+        <p style="margin:0; font-size:14px;">Manage customer enrollment applications, edit details, remove entries, or <strong>Approve &amp; Enroll directly into GRMS</strong>.</p>
+        <button onclick="fetchRegistrations()">Refresh Applications</button>
     </div>
 
-    <div id="loading">Loading registrations...</div>
+    <!-- Filter & Search Bar -->
+    <div class="filter-bar" style="grid-template-columns: 2fr 1fr 1fr 1fr auto;">
+        <input type="text" id="filterSearchInput" oninput="applyRegistrationFilters()" placeholder="Search by Name, Mobile, Email, Nominee, or ID Proof...">
+        <select id="filterGroupSelect" onchange="applyRegistrationFilters()">
+            <option value="ALL">All Groups</option>
+        </select>
+        <select id="filterStatusSelect" onchange="applyRegistrationFilters()">
+            <option value="ALL">All Statuses</option>
+            <option value="Pending">Pending Approval</option>
+            <option value="Approved">Approved &amp; Enrolled</option>
+        </select>
+        <select id="filterPlanSelect" onchange="applyRegistrationFilters()">
+            <option value="ALL">All Plans</option>
+            <option value="8000">Rs. 8,000 / Month</option>
+            <option value="5000">Rs. 5,000 / Month</option>
+        </select>
+        <div id="lblFilteredCount" style="font-size:12px; font-weight:700; color:#5d4037; text-align:right;">0 Records</div>
+    </div>
+
+    <div id="globalActionBanner" class="status-banner" style="margin-bottom:14px;"></div>
+    <div id="loading">Loading applications...</div>
 
     <div class="table-responsive">
         <table id="regTable" style="display: none;">
             <thead>
-                <tr id="tableHeaders"></tr>
+                <tr>
+                    <th>Actions</th>
+                    <th>Status</th>
+                    <th>Timestamp</th>
+                    <th>Account Holder Name</th>
+                    <th>Email ID</th>
+                    <th>Mobile 1</th>
+                    <th>Mobile 2</th>
+                    <th>Relation &amp; Guardian</th>
+                    <th>D.O.B</th>
+                    <th>ID Proof</th>
+                    <th>Customer ID</th>
+                    <th>Nominee &amp; Mobile</th>
+                    <th>Nominee ID</th>
+                    <th>Installment</th>
+                    <th>Bonus</th>
+                    <th>Maturity Value</th>
+                    <th>Assigned Group</th>
+                    <th>GRMS A/C</th>
+                </tr>
             </thead>
             <tbody id="tableBody"></tbody>
         </table>
@@ -265,17 +407,203 @@
 </div>
 
 <!-- Photo Preview Modal -->
-<div id="photoModal" class="modal" onclick="closePhotoModal(event)">
-    <div class="modal-content" onclick="event.stopPropagation()">
+<div id="photoModal" class="modal" onclick="if(event.target.id==='photoModal') this.style.display='none'">
+    <div class="modal-content" style="text-align:center;" onclick="event.stopPropagation()">
         <h3 id="photoModalTitle" style="margin-top:0; color:#5d4037;">ID Photo Preview</h3>
         <img id="photoPreviewImg" src="" alt="ID Document">
         <br>
-        <button class="close-btn" onclick="document.getElementById('photoModal').style.display='none'">Close</button>
+        <button style="margin-top:14px;" onclick="document.getElementById('photoModal').style.display='none'">Close</button>
+    </div>
+</div>
+
+<!-- Edit Registration Modal -->
+<div id="editRegModal" class="modal" onclick="if(event.target.id==='editRegModal') this.style.display='none'">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 style="margin-top:0; color:#5d4037;">Edit Enrollment Application</h3>
+        <form onsubmit="submitEditRegistration(event)">
+            <input type="hidden" id="editRowIndex">
+            <div class="modal-grid">
+                <div>
+                    <label>Account Holder Name <span class="req">*</span></label>
+                    <input type="text" id="editHolderName" required>
+                </div>
+                <div>
+                    <label>Email ID <span class="req">*</span></label>
+                    <input type="email" id="editEmailId" required>
+                </div>
+                <div>
+                    <label>Mobile Number 1 <span class="req">*</span></label>
+                    <input type="tel" id="editMobile1" maxlength="10" required>
+                </div>
+                <div>
+                    <label>Alternate Mobile</label>
+                    <input type="tel" id="editMobile2" maxlength="10">
+                </div>
+                <div>
+                    <label>Relation</label>
+                    <select id="editRelation">
+                        <option value="Spouse">Spouse</option>
+                        <option value="Parent">Parent</option>
+                        <option value="Guardian">Guardian</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Spouse / Parent / Guardian Name</label>
+                    <input type="text" id="editGuardianName">
+                </div>
+                <div>
+                    <label>Date of Birth (DD/MM/YYYY)</label>
+                    <input type="text" id="editDob">
+                </div>
+                <div>
+                    <label>ID Proof Details</label>
+                    <input type="text" id="editIdProof">
+                </div>
+                <div class="full-span">
+                    <label>Address</label>
+                    <textarea id="editAddress" rows="2"></textarea>
+                </div>
+                <div>
+                    <label>Nominee Name</label>
+                    <input type="text" id="editNomineeName">
+                </div>
+                <div>
+                    <label>Nominee Mobile 1</label>
+                    <input type="tel" id="editNomineeMobile1" maxlength="10">
+                </div>
+                <div>
+                    <label>Monthly Installment (₹)</label>
+                    <select id="editInstallment">
+                        <option value="8000">Rs. 8,000/-</option>
+                        <option value="5000">Rs. 5,000/-</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Application Status</label>
+                    <select id="editStatus">
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="document.getElementById('editRegModal').style.display='none'">Cancel</button>
+                <button type="submit" id="btnSaveEditReg">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Step 1: Approve Application & Configure GRMS Enrollment Details -->
+<div id="approveGrmsModal" class="modal" onclick="if(event.target.id==='approveGrmsModal') this.style.display='none'">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 style="margin-top:0; color:#15803d;">Approve Application &amp; Enroll in GRMS</h3>
+        <p style="font-size:12px; color:#475569; margin:4px 0 12px 0;">Verify GRMS group, account code, and backend URL before approving and enrolling into the GRMS Customer database.</p>
+        <form onsubmit="handleApproveStepOne(event)">
+            <input type="hidden" id="appRowIndex">
+            <div class="modal-grid">
+                <div>
+                    <label>Customer Name</label>
+                    <input type="text" id="appCustName" readonly style="background:#f8fafc; font-weight:700;">
+                </div>
+                <div>
+                    <label>Mobile Number</label>
+                    <input type="text" id="appCustPhone" readonly style="background:#f8fafc; font-family:monospace;">
+                </div>
+                <div class="full-span" style="background:#fffbeb; border:1.5px solid #f59e0b; padding:10px 12px; border-radius:8px;">
+                    <label style="color:#78350f; font-size:13px;">Kis Group Me Add Karna Hai? (Select Target GRMS Group) <span class="req">*</span></label>
+                    <div style="display:flex; gap:8px; margin-top:4px;">
+                        <select id="appGroupSelect" onchange="onApproveGroupChange()" required style="flex:1; font-weight:700; border-color:#d97706;"></select>
+                        <input type="number" id="appCustomGroupNum" oninput="onCustomGroupNumInput()" placeholder="Or type Group No. (e.g. 24)" style="width:185px; font-family:monospace;">
+                    </div>
+                </div>
+                <div>
+                    <label>GRMS Kitty Plan <span class="req">*</span></label>
+                    <select id="appPlanSelect" required></select>
+                </div>
+                <div>
+                    <label>GRMS Account Code <span class="req">*</span></label>
+                    <input type="text" id="appAccountCode" placeholder="e.g. GRMS-22-051" required style="font-family:monospace; font-weight:700;">
+                </div>
+                <div>
+                    <label>Customer / Token ID <span class="req">*</span></label>
+                    <input type="text" id="appTokenId" placeholder="e.g. TKN-051" required style="font-family:monospace;">
+                </div>
+                <div>
+                    <label>Date of Joining <span class="req">*</span></label>
+                    <input type="date" id="appDoj" required style="font-family:monospace;">
+                </div>
+                <div>
+                    <label>Staff Referral Code <span class="req">*</span></label>
+                    <input type="text" id="appReferralCode" value="DIRECT" required style="font-family:monospace; text-transform:uppercase;">
+                </div>
+                <div class="full-span">
+                    <label>GRMS Apps Script Web App URL <span class="req">*</span></label>
+                    <input type="url" id="appGrmsScriptUrl" required placeholder="https://script.google.com/macros/s/.../exec" style="font-family:monospace; font-size:11px; background:#fffbeb;">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="document.getElementById('approveGrmsModal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn-approve" id="btnApproveStep1">Approve Application &rarr;</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Step 2: Double Confirmation Modal for "Register Now" into GRMS -->
+<div id="registerNowConfirmModal" class="modal">
+    <div class="modal-content" style="max-width:460px;" onclick="event.stopPropagation()">
+        <h3 style="margin-top:0; color:#800020;">Confirm Register Now (GRMS Enrollment)</h3>
+        <p style="font-size:13px; color:#334155; line-height:1.55;">
+            Application has been marked <strong>Approved</strong>. Click <strong>Register Now</strong> below to immediately enroll this customer into the live <strong>GRMS Customer Database</strong> and generate their official <strong>Enrollment Form PDF</strong>.
+        </p>
+        <div id="regNowSummaryBox" style="background:#fcf8f2; border:1px solid #e6d5b8; border-radius:8px; padding:12px; font-size:12.5px; line-height:1.6; margin:12px 0;"></div>
+        <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="document.getElementById('registerNowConfirmModal').style.display='none'">Later</button>
+            <button type="button" class="btn-pdf" id="btnConfirmRegisterNow" onclick="executeGrmsRegisterNow()">Register Now</button>
+        </div>
     </div>
 </div>
 
 <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwuv8bQCN05EGsePYS0Rz4Q7xeFsxNregKpsGGpwtWJFzn75OS2g2Z2sD5PUIEUqNqu/exec";
+    // Standalone Form Apps Script URL
+    const FORM_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwuv8bQCN05EGsePYS0Rz4Q7xeFsxNregKpsGGpwtWJFzn75OS2g2Z2sD5PUIEUqNqu/exec";
+
+    // Default GRMS Apps Script URL (also dynamically loads groups-config.json if hosted alongside)
+    const DEFAULT_GRMS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyds-Y0vhWOc4S2HnQUQGaiuKRo3n_F8vL8LiVsfw0hEZpEvKjubDosJNxv-_xwotkoEQ/exec";
+
+    let grmsGroupsMap = { "22": DEFAULT_GRMS_SCRIPT_URL };
+    let allRegistrations = [];
+    let pendingGrmsEnrollmentPayload = null;
+    let pendingFormRowIndex = null;
+
+    function populateFilterGroupDropdown() {
+        const fSel = document.getElementById("filterGroupSelect");
+        if (!fSel) return;
+        const prev = fSel.value || "ALL";
+        const grpSet = new Set(Object.keys(grmsGroupsMap));
+        allRegistrations.forEach(r => {
+            const g = String(r["Target Group"] || "").replace(/^Group\s*/i, "").trim();
+            if (g) grpSet.add(g);
+        });
+        fSel.innerHTML = `<option value="ALL">All Groups</option>`;
+        Array.from(grpSet).sort((a, b) => Number(a) - Number(b)).forEach(g => {
+            fSel.innerHTML += `<option value="${g}">Group ${g}</option>`;
+        });
+        fSel.value = prev;
+    }
+
+    function loadGrmsGroupsConfig() {
+        fetch(`groups-config.json?_ts=${Date.now()}`)
+            .then(r => r.json())
+            .then(cfg => {
+                if (cfg && typeof cfg === "object" && Object.keys(cfg).length > 0) {
+                    grmsGroupsMap = cfg;
+                    populateFilterGroupDropdown();
+                }
+            })
+            .catch(() => {});
+    }
 
     async function safeParseJson(response) {
         const text = await response.text();
@@ -286,11 +614,12 @@
         }
     }
 
-    function showSettingsStatus(msg, isSuccess) {
-        const el = document.getElementById("settingsStatus");
+    function showBanner(elId, msg, isSuccess) {
+        const el = document.getElementById(elId);
         el.textContent = msg;
         el.className = "status-banner " + (isSuccess ? "status-success" : "status-error");
         el.style.display = "block";
+        setTimeout(() => { el.style.display = "none"; }, 5000);
     }
 
     function openPhotoModal(src, title) {
@@ -299,14 +628,8 @@
         document.getElementById("photoModal").style.display = "flex";
     }
 
-    function closePhotoModal(e) {
-        if (e.target.id === "photoModal") {
-            document.getElementById("photoModal").style.display = "none";
-        }
-    }
-
     function fetchSettings() {
-        fetch(`${SCRIPT_URL}?action=getSettings`)
+        fetch(`${FORM_SCRIPT_URL}?action=getSettings`)
             .then(safeParseJson)
             .then(response => {
                 if (response.status === "success" && response.settings) {
@@ -327,7 +650,6 @@
         const btn = document.getElementById("saveSettingsBtn");
         btn.disabled = true;
         btn.textContent = "Saving...";
-        document.getElementById("settingsStatus").style.display = "none";
 
         const payload = {
             action: "updateSettings",
@@ -340,22 +662,17 @@
             Tenure_Months: document.getElementById("Tenure_Months").value
         };
 
-        fetch(SCRIPT_URL, {
+        fetch(FORM_SCRIPT_URL, {
             method: "POST",
             body: JSON.stringify(payload),
             headers: { "Content-Type": "text/plain;charset=utf-8" }
         })
         .then(safeParseJson)
         .then(response => {
-            if (response.status === "success") {
-                showSettingsStatus(response.message || "Settings updated!", true);
-            } else {
-                showSettingsStatus(response.message || "Failed to update settings.", false);
-            }
+            showBanner("settingsStatus", response.message || "Settings updated!", response.status === "success");
         })
         .catch(err => {
-            console.error(err);
-            showSettingsStatus(err.message || "Failed to update settings.", false);
+            showBanner("settingsStatus", err.message || "Failed to update settings.", false);
         })
         .finally(() => {
             btn.disabled = false;
@@ -363,29 +680,14 @@
         });
     }
 
-    function formatCellValue(header, val) {
-        if (header === "Timestamp" && val) {
-            const d = new Date(val);
-            if (!isNaN(d.getTime())) {
-                return d.toLocaleString('en-IN');
-            }
-        }
-        return val;
-    }
-
     function fetchRegistrations() {
         const loadingDiv = document.getElementById("loading");
         const table = document.getElementById("regTable");
-        const headerRow = document.getElementById("tableHeaders");
-        const tbody = document.getElementById("tableBody");
-
         loadingDiv.style.display = "block";
-        loadingDiv.textContent = "Loading registrations...";
+        loadingDiv.textContent = "Loading applications...";
         table.style.display = "none";
-        headerRow.innerHTML = "";
-        tbody.innerHTML = "";
 
-        fetch(SCRIPT_URL, {
+        fetch(FORM_SCRIPT_URL, {
             method: "POST",
             body: JSON.stringify({ action: "getRegistrations" }),
             headers: { "Content-Type": "text/plain;charset=utf-8" }
@@ -393,51 +695,438 @@
         .then(safeParseJson)
         .then(response => {
             loadingDiv.style.display = "none";
-            if (response.status === "success" && response.data && response.data.length > 0) {
-                const data = response.data;
-                const headers = Object.keys(data[0]);
-
-                headers.forEach(header => {
-                    const th = document.createElement("th");
-                    th.textContent = header;
-                    headerRow.appendChild(th);
-                });
-
-                data.forEach(row => {
-                    const tr = document.createElement("tr");
-                    headers.forEach(header => {
-                        const td = document.createElement("td");
-                        const rawVal = row[header] !== undefined && row[header] !== null ? String(row[header]) : "";
-                        if (rawVal.startsWith("data:image")) {
-                            const link = document.createElement("a");
-                            link.className = "id-link";
-                            link.textContent = "View ID Photo";
-                            link.onclick = () => openPhotoModal(rawVal, header);
-                            td.appendChild(link);
-                        } else if (rawVal.startsWith("http")) {
-                            td.innerHTML = `<a href="${rawVal}" target="_blank" class="id-link">View ID Photo</a>`;
-                        } else {
-                            td.textContent = formatCellValue(header, rawVal);
-                        }
-                        tr.appendChild(td);
-                    });
-                    tbody.appendChild(tr);
-                });
-
-                table.style.display = "table";
+            if (response.status === "success" && Array.isArray(response.data)) {
+                allRegistrations = response.data;
+                applyRegistrationFilters();
             } else {
                 loadingDiv.textContent = "No registrations found yet.";
                 loadingDiv.style.display = "block";
             }
         })
         .catch(err => {
-            console.error(err);
-            loadingDiv.textContent = err.message || "Failed to load data. Please check connection.";
+            loadingDiv.textContent = err.message || "Failed to load data.";
             loadingDiv.style.display = "block";
         });
     }
 
+    function applyRegistrationFilters() {
+        populateFilterGroupDropdown();
+        const q = (document.getElementById("filterSearchInput").value || "").trim().toLowerCase();
+        const groupFilter = document.getElementById("filterGroupSelect").value;
+        const statusFilter = document.getElementById("filterStatusSelect").value;
+        const planFilter = document.getElementById("filterPlanSelect").value;
+
+        const filtered = allRegistrations.filter(row => {
+            const st = String(row["Status"] || "Pending").trim();
+            const amt = String(row["Monthly Installment"] || "").trim();
+            const rowGrp = String(row["Target Group"] || "").replace(/^Group\s*/i, "").trim();
+            if (groupFilter !== "ALL" && rowGrp !== String(groupFilter)) return false;
+            if (statusFilter !== "ALL" && st.toLowerCase() !== statusFilter.toLowerCase()) return false;
+            if (planFilter !== "ALL" && amt !== planFilter) return false;
+            if (q) {
+                const hay = [
+                    row["Account Holder Name"],
+                    row["Email ID"],
+                    row["Mobile/Phone Number"],
+                    row["Alternate Mobile"],
+                    row["ID Proof Type & Details"],
+                    row["Nominee Name"],
+                    row["GRMS Account Code"]
+                ].join(" ").toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+
+        document.getElementById("lblFilteredCount").textContent = `${filtered.length} Record(s)`;
+        renderRegistrationsTable(filtered);
+    }
+
+    function renderRegistrationsTable(rows) {
+        const table = document.getElementById("regTable");
+        const tbody = document.getElementById("tableBody");
+        const loadingDiv = document.getElementById("loading");
+        tbody.innerHTML = "";
+
+        if (!rows || rows.length === 0) {
+            table.style.display = "none";
+            loadingDiv.textContent = "No matching enrollment applications found.";
+            loadingDiv.style.display = "block";
+            return;
+        }
+        loadingDiv.style.display = "none";
+        table.style.display = "table";
+
+        rows.forEach(row => {
+            const tr = document.createElement("tr");
+            const st = String(row["Status"] || "Pending").trim();
+            const isApproved = st.toLowerCase() === "approved";
+            const tsFormatted = row["Timestamp"] ? new Date(row["Timestamp"]).toLocaleString("en-IN") : "-";
+            const custImg = String(row["Customer ID Photo"] || "");
+            const nomImg = String(row["Nominee ID Photo"] || "");
+            const bonusVal = row["Bonus"] !== undefined ? row["Bonus"] : (row["Interest Bonus"] || 0);
+
+            const tdActions = document.createElement("td");
+            tdActions.style.display = "flex";
+            tdActions.style.gap = "6px";
+
+            const btnApprove = document.createElement("button");
+            btnApprove.className = "btn-approve";
+            btnApprove.textContent = isApproved ? "Re-Enroll / PDF" : "Approve";
+            btnApprove.onclick = () => openApproveModal(row);
+
+            const btnEdit = document.createElement("button");
+            btnEdit.className = "btn-edit";
+            btnEdit.textContent = "Edit";
+            btnEdit.onclick = () => openEditModal(row);
+
+            const btnDel = document.createElement("button");
+            btnDel.className = "btn-delete";
+            btnDel.textContent = "Delete";
+            btnDel.onclick = () => deleteRegistrationRow(row);
+
+            tdActions.appendChild(btnApprove);
+            tdActions.appendChild(btnEdit);
+            tdActions.appendChild(btnDel);
+            tr.appendChild(tdActions);
+
+            const cells = [
+                `<span class="badge ${isApproved ? 'badge-approved' : 'badge-pending'}">${st}</span>`,
+                tsFormatted,
+                `<strong>${row["Account Holder Name"] || "-"}</strong>`,
+                row["Email ID"] || "-",
+                row["Mobile/Phone Number"] || "-",
+                row["Alternate Mobile"] || "-",
+                `${row["Relation"] || ""}: ${row["Spouse/Parent's Name"] || "-"}`,
+                row["Date of Birth"] || "-",
+                row["ID Proof Type & Details"] || "-",
+                custImg.startsWith("data:image") ? `<a class="id-link" onclick='openPhotoModal(${JSON.stringify(custImg)}, "Customer ID Photo")'>View ID</a>` : "-",
+                `${row["Nominee Name"] || "-"} (${row["Nominee Mobile"] || "-"})`,
+                nomImg.startsWith("data:image") ? `<a class="id-link" onclick='openPhotoModal(${JSON.stringify(nomImg)}, "Nominee ID Photo")'>View Nominee ID</a>` : "-",
+                `₹${Number(row["Monthly Installment"] || 0).toLocaleString("en-IN")}`,
+                `₹${Number(bonusVal || 0).toLocaleString("en-IN")}`,
+                `<strong>₹${Number(row["Maturity Value"] || 0).toLocaleString("en-IN")}</strong>`,
+                row["Target Group"] ? `<span class="badge badge-approved">${row["Target Group"]}</span>` : `<span style="color:#94a3b8;">Not Assigned</span>`,
+                `<code>${row["GRMS Account Code"] || "-"}</code>`
+            ];
+
+            cells.forEach(html => {
+                const td = document.createElement("td");
+                td.innerHTML = html;
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    }
+
+    function openEditModal(row) {
+        document.getElementById("editRowIndex").value = row._rowIndex;
+        document.getElementById("editHolderName").value = row["Account Holder Name"] || "";
+        document.getElementById("editEmailId").value = row["Email ID"] || "";
+        document.getElementById("editMobile1").value = row["Mobile/Phone Number"] || "";
+        document.getElementById("editMobile2").value = row["Alternate Mobile"] || "";
+        document.getElementById("editRelation").value = row["Relation"] || "Spouse";
+        document.getElementById("editGuardianName").value = row["Spouse/Parent's Name"] || "";
+        document.getElementById("editDob").value = row["Date of Birth"] || "";
+        document.getElementById("editIdProof").value = row["ID Proof Type & Details"] || "";
+        document.getElementById("editAddress").value = row["Address"] || "";
+        document.getElementById("editNomineeName").value = row["Nominee Name"] || "";
+        document.getElementById("editNomineeMobile1").value = row["Nominee Mobile"] || "";
+        document.getElementById("editInstallment").value = String(row["Monthly Installment"] || "8000");
+        document.getElementById("editStatus").value = row["Status"] || "Pending";
+        document.getElementById("editRegModal").style.display = "flex";
+    }
+
+    function submitEditRegistration(e) {
+        e.preventDefault();
+        const btn = document.getElementById("btnSaveEditReg");
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+
+        const payload = {
+            action: "editRegistration",
+            rowIndex: document.getElementById("editRowIndex").value,
+            accountHolderName: document.getElementById("editHolderName").value.trim(),
+            emailId: document.getElementById("editEmailId").value.trim(),
+            mobileNumber: document.getElementById("editMobile1").value.trim(),
+            mobileNumber2: document.getElementById("editMobile2").value.trim(),
+            relationType: document.getElementById("editRelation").value,
+            spouseParentName: document.getElementById("editGuardianName").value.trim(),
+            dob: document.getElementById("editDob").value.trim(),
+            idProof: document.getElementById("editIdProof").value.trim(),
+            address: document.getElementById("editAddress").value.trim(),
+            nomineeName: document.getElementById("editNomineeName").value.trim(),
+            nomineeMobile: document.getElementById("editNomineeMobile1").value.trim(),
+            monthlyInstallment: document.getElementById("editInstallment").value,
+            status: document.getElementById("editStatus").value
+        };
+
+        fetch(FORM_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify(payload),
+            headers: { "Content-Type": "text/plain;charset=utf-8" }
+        })
+        .then(safeParseJson)
+        .then(res => {
+            document.getElementById("editRegModal").style.display = "none";
+            showBanner("globalActionBanner", res.message || "Application updated.", res.status === "success");
+            fetchRegistrations();
+        })
+        .catch(err => showBanner("globalActionBanner", err.message, false))
+        .finally(() => {
+            btn.disabled = false;
+            btn.textContent = "Save Changes";
+        });
+    }
+
+    function deleteRegistrationRow(row) {
+        const name = row["Account Holder Name"] || "this applicant";
+        if (!confirm(`Are you sure you want to permanently remove ${name}'s enrollment application?`)) return;
+
+        fetch(FORM_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "deleteRegistration", rowIndex: row._rowIndex }),
+            headers: { "Content-Type": "text/plain;charset=utf-8" }
+        })
+        .then(safeParseJson)
+        .then(res => {
+            showBanner("globalActionBanner", res.message || "Application deleted.", res.status === "success");
+            fetchRegistrations();
+        })
+        .catch(err => showBanner("globalActionBanner", err.message, false));
+    }
+
+    // Approve & Direct GRMS Enrollment Workflow
+    let currentApproveRowObj = null;
+
+    function openApproveModal(row) {
+        currentApproveRowObj = row;
+        document.getElementById("appRowIndex").value = row._rowIndex;
+        document.getElementById("appCustName").value = row["Account Holder Name"] || "";
+        document.getElementById("appCustPhone").value = String(row["Mobile/Phone Number"] || "").replace(/\D/g, "").slice(-10);
+        document.getElementById("appDoj").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("appReferralCode").value = "DIRECT";
+
+        const gSel = document.getElementById("appGroupSelect");
+        gSel.innerHTML = "";
+        const keys = Object.keys(grmsGroupsMap).sort((a, b) => Number(a) - Number(b));
+        keys.forEach(k => {
+            gSel.innerHTML += `<option value="${k}">Group ${k}</option>`;
+        });
+        if (keys.length > 0) gSel.value = keys[keys.length - 1];
+
+        const activeGrp = gSel.value || "22";
+        document.getElementById("appAccountCode").value = row["GRMS Account Code"] || `GRMS-${activeGrp}-${String(row._rowIndex).padStart(3, "0")}`;
+        document.getElementById("appTokenId").value = `TKN-${String(row._rowIndex).padStart(3, "0")}`;
+        document.getElementById("approveGrmsModal").style.display = "flex";
+        onApproveGroupChange();
+    }
+
+    function onCustomGroupNumInput() {
+        const customVal = document.getElementById("appCustomGroupNum").value.trim();
+        if (customVal) {
+            const gSel = document.getElementById("appGroupSelect");
+            if (!Array.from(gSel.options).some(o => o.value === customVal)) {
+                gSel.innerHTML += `<option value="${customVal}">Group ${customVal}</option>`;
+            }
+            gSel.value = customVal;
+            onApproveGroupChange();
+        }
+    }
+
+    function onApproveGroupChange() {
+        const grp = document.getElementById("appGroupSelect").value;
+        if (currentApproveRowObj && !currentApproveRowObj["GRMS Account Code"]) {
+            document.getElementById("appAccountCode").value = `GRMS-${grp}-${String(currentApproveRowObj._rowIndex).padStart(3, "0")}`;
+        }
+        const scriptUrl = grmsGroupsMap[grp] || DEFAULT_GRMS_SCRIPT_URL;
+        document.getElementById("appGrmsScriptUrl").value = scriptUrl;
+
+        const pSel = document.getElementById("appPlanSelect");
+        pSel.innerHTML = `<option value="">Loading plans...</option>`;
+        const targetAmt = Number(currentApproveRowObj ? currentApproveRowObj["Monthly Installment"] : 8000);
+
+        fetch(`${scriptUrl}?action=getKittyPlans&groupNumber=${grp}&_ts=${Date.now()}`)
+            .then(safeParseJson)
+            .then(res => {
+                const plans = (res && res.plans) ? res.plans.filter(p => p.status === "Active") : [];
+                pSel.innerHTML = "";
+                if (plans.length === 0) {
+                    pSel.innerHTML = `<option value="PLN-${grp}-${targetAmt}" data-amount="${targetAmt}" data-name="Rs. ${targetAmt.toLocaleString('en-IN')} Lucky Draw Kitty">Rs. ${targetAmt.toLocaleString('en-IN')} Lucky Draw Kitty</option>`;
+                    return;
+                }
+                plans.forEach(p => {
+                    const selAttr = Number(p.monthlyAmount) === targetAmt ? "selected" : "";
+                    pSel.innerHTML += `<option value="${p.planId}" data-amount="${p.monthlyAmount}" data-name="${p.planName}" ${selAttr}>${p.planName} (₹${Number(p.monthlyAmount).toLocaleString('en-IN')}/mo)</option>`;
+                });
+            })
+            .catch(() => {
+                pSel.innerHTML = `<option value="PLN-${grp}-${targetAmt}" data-amount="${targetAmt}" data-name="Rs. ${targetAmt.toLocaleString('en-IN')} Lucky Draw Kitty">Rs. ${targetAmt.toLocaleString('en-IN')} Lucky Draw Kitty</option>`;
+            });
+    }
+
+    function handleApproveStepOne(e) {
+        e.preventDefault();
+        if (!currentApproveRowObj) return;
+
+        const rowIndex = document.getElementById("appRowIndex").value;
+        const grp = document.getElementById("appGroupSelect").value;
+        const pSel = document.getElementById("appPlanSelect");
+        const pOpt = pSel.options[pSel.selectedIndex];
+        const planId = pSel.value;
+        const planName = pOpt ? pOpt.getAttribute("data-name") : "";
+        const monthlyAmount = pOpt ? Number(pOpt.getAttribute("data-amount")) : Number(currentApproveRowObj["Monthly Installment"]);
+        const acCode = document.getElementById("appAccountCode").value.trim();
+        const tokenId = document.getElementById("appTokenId").value.trim();
+        const doj = document.getElementById("appDoj").value;
+        const referralCode = document.getElementById("appReferralCode").value.trim().toUpperCase();
+        const grmsUrl = document.getElementById("appGrmsScriptUrl").value.trim();
+
+        const btn = document.getElementById("btnApproveStep1");
+        btn.disabled = true;
+        btn.textContent = "Approving...";
+
+        // Mark form submission as Approved with Target Group & GRMS Account Code
+        fetch(FORM_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "markApproved", rowIndex: rowIndex, targetGroup: grp, grmsAccountCode: acCode }),
+            headers: { "Content-Type": "text/plain;charset=utf-8" }
+        })
+        .then(safeParseJson)
+        .then(() => {
+            pendingFormRowIndex = rowIndex;
+            pendingGrmsEnrollmentPayload = {
+                grmsUrl: grmsUrl,
+                payload: {
+                    action: "addMember",
+                    phone: String(currentApproveRowObj["Mobile/Phone Number"] || "").replace(/\D/g, "").slice(-10),
+                    name: currentApproveRowObj["Account Holder Name"] || "",
+                    email: currentApproveRowObj["Email ID"] || "",
+                    groupNumber: grp,
+                    planId: planId,
+                    planName: planName,
+                    monthlyAmount: monthlyAmount,
+                    customerId: tokenId,
+                    kittyNumber: acCode,
+                    otherDetails: doj,
+                    referralCode: referralCode,
+                    nomineeName: currentApproveRowObj["Nominee Name"] || "",
+                    nomineeId: currentApproveRowObj["Nominee Mobile"] || "",
+                    photoIdBase64: currentApproveRowObj["Customer ID Photo"] || "",
+                    nomineeDocBase64: currentApproveRowObj["Nominee ID Photo"] || ""
+                }
+            };
+
+            document.getElementById("approveGrmsModal").style.display = "none";
+            document.getElementById("regNowSummaryBox").innerHTML = `
+                <strong>Customer:</strong> ${pendingGrmsEnrollmentPayload.payload.name}<br>
+                <strong>Mobile:</strong> +91 ${pendingGrmsEnrollmentPayload.payload.phone}<br>
+                <strong>Group &amp; Account Code:</strong> Group ${grp} / <code>${acCode}</code><br>
+                <strong>Plan &amp; Installment:</strong> ${planName} (₹${monthlyAmount.toLocaleString("en-IN")}/mo)<br>
+                <strong>Date of Joining:</strong> ${doj}
+            `;
+            document.getElementById("registerNowConfirmModal").style.display = "flex";
+            fetchRegistrations();
+        })
+        .catch(err => showBanner("globalActionBanner", err.message, false))
+        .finally(() => {
+            btn.disabled = false;
+            btn.textContent = "Approve Application →";
+        });
+    }
+
+    function executeGrmsRegisterNow() {
+        if (!pendingGrmsEnrollmentPayload) return;
+        const btn = document.getElementById("btnConfirmRegisterNow");
+        btn.disabled = true;
+        btn.textContent = "Enrolling in GRMS...";
+
+        fetch(pendingGrmsEnrollmentPayload.grmsUrl, {
+            method: "POST",
+            body: JSON.stringify(pendingGrmsEnrollmentPayload.payload),
+            headers: { "Content-Type": "text/plain;charset=utf-8" }
+        })
+        .then(safeParseJson)
+        .then(res => {
+            document.getElementById("registerNowConfirmModal").style.display = "none";
+            if (res && res.success) {
+                showBanner("globalActionBanner", `Customer enrolled in GRMS (${res.enrollmentRef})! Downloading Enrollment Form PDF...`, true);
+                if (res.enrollmentSnapshot) {
+                    generateEnrollmentPdfFromAdmin(res.enrollmentSnapshot);
+                }
+            } else {
+                showBanner("globalActionBanner", "GRMS Enrollment Error: " + (res ? res.error : "Failed"), false);
+            }
+        })
+        .catch(err => {
+            document.getElementById("registerNowConfirmModal").style.display = "none";
+            showBanner("globalActionBanner", "GRMS Connection Error: " + err.message, false);
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.textContent = "Register Now";
+        });
+    }
+
+    function generateEnrollmentPdfFromAdmin(snap) {
+        try {
+            if (!window.jspdf || !window.jspdf.jsPDF) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+            const pageW = 210, margin = 15, contentW = pageW - margin * 2;
+            let y = 16;
+
+            doc.setFillColor(15, 23, 42);
+            doc.rect(margin, y, contentW, 22, "F");
+            doc.setTextColor(251, 191, 36);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.text("SUMAN JEWELLERS", margin + 5, y + 9);
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(9.5);
+            doc.text("GOLDEN ROSE MAGIC SCHEME (GRMS) — CUSTOMER ENROLLMENT FORM", margin + 5, y + 16);
+
+            y += 27;
+            doc.setTextColor(30, 41, 59);
+            doc.setFontSize(8.5);
+            doc.text(`Enrollment Ref: ${snap.enrollmentRef}`, margin, y);
+            doc.text(`Date: ${snap.enrollmentDate}`, pageW - margin, y, { align: "right" });
+            y += 6;
+
+            const rows = [
+                ["Customer Name", snap.name, "Group Number", `Group ${snap.groupNumber}`],
+                ["Registered Mobile", `+91 ${snap.phone}`, "Account Code", snap.acCode],
+                ["Email Address", snap.email || "-", "Customer / Token ID", snap.customerId || "-"],
+                ["Nominee Name", snap.nomineeName || "-", "Nominee Contact / ID", snap.nomineeId || "-"],
+                ["Kitty Plan", snap.planName, "Monthly Installment", `Rs. ${Number(snap.monthlyAmount).toLocaleString("en-IN")}/-`],
+                ["Date of Joining", snap.doj, "Scheme Duration", `${snap.durationMonths || 11} Months`]
+            ];
+
+            rows.forEach(r => {
+                doc.setFillColor(248, 250, 252);
+                doc.rect(margin, y - 4, contentW, 8.5, "FD");
+                doc.setFont("helvetica", "bold");
+                doc.text(r[0] + ":", margin + 2.5, y + 1);
+                doc.setFont("helvetica", "normal");
+                doc.text(String(r[1]), margin + 38, y + 1);
+                doc.setFont("helvetica", "bold");
+                doc.text(r[2] + ":", margin + 95, y + 1);
+                doc.setFont("helvetica", "normal");
+                doc.text(String(r[3]), margin + 132, y + 1);
+                y += 8.5;
+            });
+
+            y += 12;
+            doc.setFont("helvetica", "bold");
+            doc.text("Applicant Signature: ______________________", margin, y);
+            doc.text("Authorized Signatory: ______________________", pageW - margin, y, { align: "right" });
+
+            doc.save(`Enrollment_${snap.acCode}_${snap.enrollmentRef}.pdf`);
+        } catch (e) {}
+    }
+
     window.onload = function() {
+        loadGrmsGroupsConfig();
         fetchSettings();
         fetchRegistrations();
     };
