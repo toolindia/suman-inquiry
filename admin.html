@@ -771,8 +771,39 @@
 
             const btnApprove = document.createElement("button");
             btnApprove.className = "btn-approve";
-            btnApprove.textContent = isApproved ? "Re-Enroll / PDF" : "Approve";
+            btnApprove.textContent = isApproved ? "Re-Enroll" : "Approve";
             btnApprove.onclick = () => openApproveModal(row);
+
+            const btnPdf = document.createElement("button");
+            btnPdf.className = "btn-pdf";
+            btnPdf.textContent = "Enrollment PDF";
+            btnPdf.onclick = () => {
+                const grp = String(row["Target Group"] || "23").replace(/^Group\s*/i, "").trim() || "23";
+                const amt = Number(row["Monthly Installment"] || 5000);
+                const bon = Number(bonusVal || (amt === 8000 ? 3000 : 2000));
+                generateEnrollmentPdf({
+                    enrollmentRef: "ENR-" + grp + "-" + (row._rowIndex || "001"),
+                    enrollmentDate: row["Timestamp"] ? new Date(row["Timestamp"]).toLocaleString("en-IN") : "-",
+                    phone: String(row["Mobile/Phone Number"] || "").replace(/\D/g, "").slice(-10),
+                    name: row["Account Holder Name"] || "-",
+                    email: row["Email ID"] || "-",
+                    customerId: "TKN-" + String(row._rowIndex || "001").padStart(3, "0"),
+                    acCode: row["GRMS Account Code"] || ("GRMS-" + grp + "-" + String(row._rowIndex || "001").padStart(3, "0")),
+                    groupNumber: grp,
+                    planName: "Rs. " + amt.toLocaleString("en-IN") + " Lucky Draw Kitty",
+                    monthlyAmount: amt,
+                    doj: row["Date of Joining"] || "-",
+                    durationMonths: Number(document.getElementById("Tenure_Months").value || 11),
+                    nomineeName: row["Nominee Name"] || "-",
+                    nomineeId: row["Nominee Mobile"] || "-",
+                    benefits: {
+                        winner1Bonus: Number(document.getElementById("Plan1_DrawWin").value || 15000),
+                        winner2Bonus: Number(document.getElementById("Plan1_DrawWin").value || 15000) * 2,
+                        winner3Bonus: Number(document.getElementById("Plan1_DrawWin").value || 15000) * 3,
+                        nonWinnerBonus: bon
+                    }
+                });
+            };
 
             const btnEdit = document.createElement("button");
             btnEdit.className = "btn-edit";
@@ -785,6 +816,7 @@
             btnDel.onclick = () => deleteRegistrationRow(row);
 
             tdActions.appendChild(btnApprove);
+            tdActions.appendChild(btnPdf);
             tdActions.appendChild(btnEdit);
             tdActions.appendChild(btnDel);
             tr.appendChild(tdActions);
@@ -1051,7 +1083,7 @@
             if (res && res.success) {
                 showBanner("globalActionBanner", `Customer enrolled in GRMS (${res.enrollmentRef})! Downloading Enrollment Form PDF...`, true);
                 if (res.enrollmentSnapshot) {
-                    generateEnrollmentPdfFromAdmin(res.enrollmentSnapshot);
+                    generateEnrollmentPdf(res.enrollmentSnapshot);
                 }
             } else {
                 showBanner("globalActionBanner", "GRMS Enrollment Error: " + (res ? res.error : "Failed"), false);
@@ -1067,62 +1099,208 @@
         });
     }
 
-    function generateEnrollmentPdfFromAdmin(snap) {
-        try {
-            if (!window.jspdf || !window.jspdf.jsPDF) return;
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-            const pageW = 210, margin = 15, contentW = pageW - margin * 2;
-            let y = 16;
+    async function generateEnrollmentPdf(snap) {
+                try {
+                    if (!window.jspdf || !window.jspdf.jsPDF) {
+                        return showBanner("globalActionBanner", "PDF generator library loading. Please retry in a moment.", false);
+                    }
+                    const logoDataUrl = await getBrandLogoDataUrl();
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+                    const pageW = 210;
+                    const margin = 15;
+                    const contentW = pageW - margin * 2;
+                    let y = 16;
 
-            doc.setFillColor(15, 23, 42);
-            doc.rect(margin, y, contentW, 22, "F");
-            doc.setTextColor(251, 191, 36);
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(14);
-            doc.text("SUMAN JEWELLERS", margin + 5, y + 9);
-            doc.setTextColor(255, 255, 255);
-            doc.setFontSize(9.5);
-            doc.text("GOLDEN ROSE MAGIC SCHEME (GRMS) — CUSTOMER ENROLLMENT FORM", margin + 5, y + 16);
+                    // Header Banner
+                    doc.setFillColor(15, 23, 42);
+                    doc.rect(margin, y, contentW, 24, "F");
+                    let textOffsetX = margin + 5;
+                    if (logoDataUrl) {
+                        doc.setFillColor(255, 255, 255);
+                        doc.roundedRect(margin + 4, y + 3, 18, 18, 2, 2, "F");
+                        doc.addImage(logoDataUrl, "JPEG", margin + 5, y + 4, 16, 16);
+                        textOffsetX = margin + 26;
+                    }
+                    doc.setTextColor(251, 191, 36);
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(14);
+                    doc.text("SUMAN JEWELLERS", textOffsetX, y + 9.5);
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(9.5);
+                    doc.text("GOLDEN ROSE MAGIC SCHEME (GRMS) — CUSTOMER ENROLLMENT FORM", textOffsetX, y + 16.5);
 
-            y += 27;
-            doc.setTextColor(30, 41, 59);
-            doc.setFontSize(8.5);
-            doc.text(`Enrollment Ref: ${snap.enrollmentRef}`, margin, y);
-            doc.text(`Date: ${snap.enrollmentDate}`, pageW - margin, y, { align: "right" });
-            y += 6;
+                    y += 28;
+                    doc.setTextColor(30, 41, 59);
+                    doc.setFontSize(8.5);
+                    doc.setFont("helvetica", "bold");
+                    doc.text(`Enrollment Document No: ${snap.enrollmentRef}`, margin, y);
+                    doc.text(`Enrollment Date: ${snap.enrollmentDate}`, pageW - margin, y, { align: "right" });
 
-            const rows = [
-                ["Customer Name", snap.name, "Group Number", `Group ${snap.groupNumber}`],
-                ["Registered Mobile", `+91 ${snap.phone}`, "Account Code", snap.acCode],
-                ["Email Address", snap.email || "-", "Customer / Token ID", snap.customerId || "-"],
-                ["Nominee Name", snap.nomineeName || "-", "Nominee Contact / ID", snap.nomineeId || "-"],
-                ["Kitty Plan", snap.planName, "Monthly Installment", `Rs. ${Number(snap.monthlyAmount).toLocaleString("en-IN")}/-`],
-                ["Date of Joining", snap.doj, "Scheme Duration", `${snap.durationMonths || 11} Months`]
-            ];
+                    y += 5;
+                    doc.setDrawColor(203, 213, 225);
+                    doc.line(margin, y, pageW - margin, y);
+                    y += 7;
 
-            rows.forEach(r => {
-                doc.setFillColor(248, 250, 252);
-                doc.rect(margin, y - 4, contentW, 8.5, "FD");
-                doc.setFont("helvetica", "bold");
-                doc.text(r[0] + ":", margin + 2.5, y + 1);
-                doc.setFont("helvetica", "normal");
-                doc.text(String(r[1]), margin + 38, y + 1);
-                doc.setFont("helvetica", "bold");
-                doc.text(r[2] + ":", margin + 95, y + 1);
-                doc.setFont("helvetica", "normal");
-                doc.text(String(r[3]), margin + 132, y + 1);
-                y += 8.5;
-            });
+                    const details = [
+                        ["Customer Name", snap.name, "Group Number", `Group ${snap.groupNumber}`],
+                        ["Registered Mobile", `+91 ${snap.phone}`, "Account Code", snap.acCode],
+                        ["Email Address", snap.email || "-", "Customer / Token ID", snap.customerId || "-"],
+                        ["Nominee Name", snap.nomineeName || "-", "Nominee ID", snap.nomineeId || "-"],
+                        ["Kitty Plan", snap.planName, "Monthly Installment", `Rs. ${Number(snap.monthlyAmount).toLocaleString('en-IN')}/-`],
+                        ["Date of Joining", snap.doj, "Scheme Duration", `${snap.durationMonths || 11} Months (11 Installments)`],
+                        ["Payment Due Date", "20th of every calendar month", "Gold Purity Standard", "22K Hallmarked Gold"]
+                    ];
 
-            y += 12;
-            doc.setFont("helvetica", "bold");
-            doc.text("Applicant Signature: ______________________", margin, y);
-            doc.text("Authorized Signatory: ______________________", pageW - margin, y, { align: "right" });
+                    doc.setFontSize(8.5);
+                    details.forEach(row => {
+                        doc.setFillColor(248, 250, 252);
+                        doc.rect(margin, y - 4.5, contentW, 8.5, "F");
+                        doc.setDrawColor(226, 232, 240);
+                        doc.rect(margin, y - 4.5, contentW, 8.5, "S");
 
-            doc.save(`Enrollment_${snap.acCode}_${snap.enrollmentRef}.pdf`);
-        } catch (e) {}
-    }
+                        doc.setFont("helvetica", "bold");
+                        doc.setTextColor(71, 85, 105);
+                        doc.text(row[0] + ":", margin + 2.5, y + 1);
+                        doc.setTextColor(15, 23, 42);
+                        doc.text(String(row[1]), margin + 38, y + 1);
+
+                        doc.setTextColor(71, 85, 105);
+                        doc.text(row[2] + ":", margin + 95, y + 1);
+                        doc.setTextColor(15, 23, 42);
+                        doc.text(String(row[3]), margin + 132, y + 1);
+                        y += 8.5;
+                    });
+
+                    y += 6;
+                    const ben = snap.benefits || {};
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(128, 0, 32);
+                    doc.text("APPLICABLE SCHEME BENEFIT PARAMETERS", margin, y);
+                    y += 5.5;
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(30, 41, 59);
+                    const benefitLine = `1x Draw Winner Benefit: Rs. ${Number(ben.winner1Bonus || 15000).toLocaleString('en-IN')}/-  |  2x Winner: Rs. ${Number(ben.winner2Bonus || 30000).toLocaleString('en-IN')}/-  |  3x+ Winner: Rs. ${Number(ben.winner3Bonus || 45000).toLocaleString('en-IN')}/-  |  Non-Winner Bonus: Rs. ${Number(ben.nonWinnerBonus || 2000).toLocaleString('en-IN')}/-`;
+                    doc.text(benefitLine, margin, y);
+
+                    y += 10;
+                    doc.setDrawColor(148, 163, 184);
+                    doc.line(margin, y, pageW - margin, y);
+                    y += 6;
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(9);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text("ENROLLMENT ACKNOWLEDGEMENT", margin, y);
+                    y += 5;
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(8);
+                    const declPage1 = doc.splitTextToSize(
+                        `I, ${snap.name}, confirm that all registration details recorded above for Group ${snap.groupNumber} (Account Code: ${snap.acCode}) are accurate, and I have read and agreed to all 34 Terms & Conditions of the Suman Jewellers Golden Rose Magic Scheme (GRMS) attached on the next page.`,
+                        contentW
+                    );
+                    doc.text(declPage1, margin, y);
+                    y += 22;
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(8.5);
+                    doc.text("__________________________________", margin, y);
+                    doc.text("__________________________________", pageW - margin, y, { align: "right" });
+                    y += 4.5;
+                    doc.text("Applicant / Member Signature", margin, y);
+                    doc.text("Authorized Signatory (Suman Jewellers)", pageW - margin, y, { align: "right" });
+
+                    // Dedicated Terms & Conditions Page inside the Enrollment Form PDF
+                    doc.addPage();
+                    y = 14;
+                    doc.setFillColor(15, 23, 42);
+                    doc.rect(margin, y, contentW, 13, "F");
+                    doc.setTextColor(251, 191, 36);
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(10.5);
+                    doc.text("SUMAN JEWELLERS — GOLDEN ROSE MAGIC SCHEME (GRMS) TERMS & CONDITIONS", margin + 4, y + 8.5);
+                    y += 18;
+
+                    const finalTcClauses = [
+                        "1. Enrollment: To enroll in the Golden Rose Magic Scheme (GRMS), a participant must duly fill out and sign the application form (online or offline), confirming that the participant agrees to all the Terms & Conditions of GRMS. Submit it at the showroom along with two photographs and a copy of one valid identity document issued by the Government of India (Voter ID card, PAN card, Driving License, Aadhaar Card, Passport, etc.). Upon enrollment, an online e-Passbook will be generated on the Suman Jewellers website. After logging in with the participant's credentials, the participant can view all of the participant's GRMS passbook details. The participant may also collect a physical passbook if required and keep it in safe custody.",
+                        "2. Definitions: GRMS: Golden Rose Magic Scheme. | Monthly Installment: The fixed amount paid by a participant to Suman Jewellers every month to continue the scheme. | Principal Amount: The total amount paid by a participant toward the scheme. | Bonus Amount: The lump-sum benefit given upon maturity of the scheme to non-winners. | Pre-Matured: When a participant discontinues the scheme before maturity due to unavoidable circumstances or missed payments. | Winner: A participant who wins the prize amount during a monthly draw. | Website: Suman Jewellers official website. | e-Passbook: Digital passbook accessible via login on the Suman Jewellers website. | Gold: 22K Gold. | Member / Participant: An individual enrolled in the GRMS.",
+                        "3. Lost Passbook: If the physical passbook is lost, a replacement fee of Rs. 100/- will be charged to issue a new passbook.",
+                        "4. Scheme Tenure & Draw Schedule: The GRMS will commence upon the enrollment of 100 members and will run for a continuous tenure of 11 months until maturity. A draw will be held every month between the 21st and 25th of each calendar month on working days (dates for the draw may vary due to unavoidable circumstances).",
+                        "5. Monthly Draw Prize: Every month, one winner will receive Rs. 15,000/- (for the Rs. 8,000/- monthly installment plan) or Rs. 10,000/- (for the Rs. 5,000/- monthly installment plan). This prize amount will be added to the principal amount upon maturity after 11 months.",
+                        "6. Multiple Wins: Winning a monthly draw does not disqualify a participant from future draws. Every active participant, including previous winners, remains eligible to win Rs. 15,000/- or Rs. 10,000/- again in subsequent draws until the scheme matures. (Plan A: Rs. 8,000/- -> Rs. 15,000/- Prize Per Win | Plan B: Rs. 5,000/- -> Rs. 10,000/- Prize Per Win; Unlimited up to 11 draws).",
+                        "7. Communication Consent: By enrolling, a participant agrees and has no objection to receiving calls, SMS, or WhatsApp messages from Suman Jewellers on the phone numbers listed in the passbook.",
+                        "8. Draw Attendance & Fairness: Participants are encouraged to attend the GRMS draw to verify that the process is fair and transparent. Once a draw is completed, Suman Jewellers will not entertain any objections regarding that draw.",
+                        "9. Prior Intimation for Draw Attendance: To attend the draw (held between the 21st and 25th), a participant must inform the showroom in advance between the 18th and 20th of each month and confirm the exact date, time, and venue.",
+                        "10. Bonus Applicability: The Bonus Amount applies only if a participant does not win any amount in the monthly draws: Plan A (Rs. 8,000/- monthly installment): (11 x Rs. 8,000) + Rs. 3,000 bonus = Rs. 91,000/- Total Maturity Value. Plan B (Rs. 5,000/- monthly installment): (11 x Rs. 5,000) + Rs. 2,000 bonus = Rs. 57,000/- Total Maturity Value.",
+                        "11. Payment Modes & Receipts: The installment can be paid via UPI, online transfer, cash, or card. Subsequent installments may be paid via UPI, Net Banking, Cash, Cheque, Post-Dated Cheque (PDC), Demand Draft, or ECS. Cash payments must be made strictly at the showroom cash counter. Always collect a computerized receipt and ensure the entry is updated in the participant's e-Passbook or physical passbook. Suman Jewellers is not responsible for payments handed over to any individual outside the cash counter.",
+                        "12. Due Date & Online Payments: Installments are due on or before the 20th of every calendar month and may be paid in multiples of the chosen installment amount. If paying online via UPI, Net Banking, ECS, or NEFT, the participant must share the transaction receipt copy or screenshot with the showroom on time, or upload it after logging into the participant's user account. Note: Any payment made after the due date (20th) will not be considered eligible for that month's draw.",
+                        "13. Cheque Rules & Dishonor Charges: Only one local cheque per account per month will be accepted (no outstation cheques). Account credit is subject to cheque realization. In case of cheque dishonor, a penalty of Rs. 500/- per transaction will apply, which must be paid in cash at the showroom along with the next installment (this penalty will not count toward the installment amount).",
+                        "14. Payment Reminders: Suman Jewellers is not obligated or liable to send payment reminders to customers.",
+                        "15. Draw Eligibility & Missed Installments: Continuous monthly payment is mandatory to qualify for the monthly draw. Missing an installment disqualifies the participant from that month's draw. The participant will regain eligibility for subsequent draws only after clearing all pending dues.",
+                        "16. Account Termination on 3 Missed Installments: Missing 3 monthly installments will automatically terminate (pre-mature) the participant's enrollment. In such cases, the participant must purchase jewellery worth the principal amount already paid. No cash refund will be given under any circumstances.",
+                        "17. Advance / Pre-Payment: Any advance payment made before the due date will be adjusted against future installments as they fall due. Pre-payment does not entitle the participant to any extra benefits or an earlier maturity/purchase date.",
+                        "18. Price Hike Protection (22K Gold Purchase): Upon each installment payment, the participant will be credited with 22K gold equivalent to that installment amount based on the prevailing 22K gold rate on the same day. For example, if a participant pays Rs. 8,000/- on the 10th of the month and the 22K gold rate on that day is Rs. 114,550/- per 10 grams, the participant will get 0.6983 grams of 22K gold credited to the participant's e-Passbook.",
+                        "19. Maturity & Maturity Calculations: After the final draw of GRMS is held upon completion of 11 months of the scheme tenure: Winners will receive extra gold equivalent to their winning amount along with the 22K gold purchased during the scheme tenure. Non-Winners will receive extra gold equivalent to their bonus amount along with the 22K gold purchased during the scheme tenure.",
+                        "20. Average Rate Calculation on Maturity: On maturity of the GRMS scheme, an average rate of 22K gold will be calculated based on the gold purchased by the participant during the scheme tenure (Total Amount Paid / Total 22K Gold Purchased during the scheme). The participant will be able to purchase jewellery at the current rate or the average rate of 22K gold, whichever is higher.",
+                        "21. Jewellery Purchase & Different Karat Conversions: If the participant purchases jewellery of a different karatage (e.g., 20K, 18K, 14K, or 9K), the rate will be calculated proportionally based on the 22K gold rate. Formula Example (for 18K): (22K Gold Rate / 22) x 18. Participants must pay making charges, wastage, GST/VAT, and charges for any intricate work in the jewellery separately, as these charges are not included in the gold rate.",
+                        "22. Minimum Purchase at Maturity: Upon maturity, a participant must purchase jewellery worth at least the total Maturity Amount. If a participant's purchase exceeds the Maturity Amount, the balance must be paid as per the final bill.",
+                        "23. No Cash Refunds or Account Transfers: Cash refunds are strictly not permitted under any circumstances. Balances cannot be transferred to another account belonging to the participant or any other customer.",
+                        "24. Deferred Purchases: After maturity, a participant may buy ready-made or customized jewellery from the showroom at any time. However, no extra bonus or benefits will accrue if a participant delays the purchase.",
+                        "25. Eligible Jewellery Items: GRMS is strictly a jewellery purchase scheme. Customers cannot purchase Gold or Silver Coins or Bars under this scheme. Redemption is valid only for Diamond, Kundan, Jadau, Gold, or Silver jewellery.",
+                        "26. Pre-Mature Closure: On pre-mature closure, customers may only purchase jewellery equal to the principal amount already deposited, without any bonus benefits. No cash refund will be issued.",
+                        "27. Taxes & Making Charges: GST, VAT, other statutory levies, and standard making charges will apply as per prevailing rules at the time of billing.",
+                        "28. Redemption Verification: Only the account holder or their registered nominee is eligible to redeem jewellery under GRMS. Presenting the earlier submitted valid ID proof is mandatory at the time of purchase.",
+                        "29. Right to Amend: Suman Jewellers reserves the right to alter, amend, add, or delete any or all terms and privileges of the scheme without prior notice.",
+                        "30. Right to Suspend: Suman Jewellers is the sole sponsor of GRMS and reserves the right to suspend the scheme at any time. In such an event, participants may purchase showroom items equal to the total amount paid up to that date; no bonuses shall be granted under such circumstance.",
+                        "31. Limitation of Liability: Suman Jewellers' liability under GRMS is strictly limited to the installments paid by the participant and the accrued bonus/prize as per scheme rules, without any further warranty or assurance.",
+                        "32. Company Discretion: Any matter or condition not explicitly covered in these terms will be decided at the sole discretion of Suman Jewellers, and such decision shall be final and binding.",
+                        "33. Jurisdiction: All disputes are subject to the exclusive jurisdiction of the competent courts in Gurugram (Gurgaon) only.",
+                        "34. Regulatory Compliance: In the event of any changes in laws, regulations, or tax structures (such as GST/VAT) by government or regulatory authorities, customers must comply with the updated requirements."
+                    ];
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(6.8);
+                    doc.setTextColor(30, 41, 59);
+
+                    finalTcClauses.forEach(clause => {
+                        const lines = doc.splitTextToSize(clause, contentW);
+                        if (y + (lines.length * 2.9) > 276) {
+                            doc.addPage();
+                            y = 15;
+                        }
+                        doc.text(lines, margin, y);
+                        y += (lines.length * 2.9) + 1.0;
+                    });
+
+                    if (y + 26 > 282) {
+                        doc.addPage();
+                        y = 18;
+                    }
+                    y += 3;
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(7.5);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text("CUSTOMER DECLARATION & ACKNOWLEDGEMENT", margin, y);
+                    y += 3.8;
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(7);
+                    doc.text("I have read, understood, and agree to abide by all the Terms & Conditions of the Golden Rose Magic Scheme (GRMS) stated above.", margin, y);
+                    y += 11;
+                    doc.setFont("helvetica", "bold");
+                    doc.text("Applicant / Member Signature: _______________________", margin, y);
+                    doc.text("Authorized Signatory (Suman Jewellers): ________________", pageW - margin, y, { align: "right" });
+                    y += 5;
+                    doc.text("Date: ____________________________________________", margin, y);
+                    doc.text("Showroom Stamp: __________________________________", pageW - margin, y, { align: "right" });
+
+                    doc.save(`Enrollment_${snap.acCode}_${snap.enrollmentRef}.pdf`);
+                    showBanner("globalActionBanner", "Enrollment Form & T&C PDF downloaded.", true);
+                } catch (err) {
+                    showBanner("globalActionBanner", "Unable to generate PDF document.", false);
+                }
+            }
 
     window.onload = function() {
         loadGrmsGroupsConfig();
