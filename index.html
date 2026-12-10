@@ -399,14 +399,16 @@
         <div id="calcSummary" class="calc-summary"></div>
 
         <div class="checkbox-group">
-            1. All the above informations are true and correct.<br>
-            2. I/We have read all the Terms & Conditions and agreed.<br>
-            3. I have no objection to receiving SMS, Calling, and WhatsApp communication on the mentioned phone numbers.
+1. All the above informations are true and correct.<br>
+2. I/We have read all the Terms & Conditions and agreed.<br>
+3. I have no objection to receiving SMS, Calling, and WhatsApp communication on the mentioned phone numbers.
         </div>
 
         <button type="submit" class="btn-submit">Submit Application</button>
         <div id="loading">Compressing IDs & submitting your application... Please wait.</div>
         <div id="statusMsg" class="status-msg"></div>
+    </form>
+
         <div id="successRedirectCard" style="display:none; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:18px; margin-top:16px; text-align:center;">
             <div style="font-size:16px; font-weight:700; color:#166534; margin-bottom:6px;">Application Submitted Successfully</div>
             <p style="font-size:13.5px; color:#1e293b; line-height:1.55; margin:0 0 14px 0;">
@@ -417,7 +419,6 @@
                 <span style="font-size:16px; line-height:1;">&rarr;</span>
             </a>
         </div>
-    </form>
 
     <div style="text-align: center;">
         <button type="button" class="terms-toggle-btn" id="openTermsBtn">View Terms & Conditions</button>
@@ -530,8 +531,8 @@
             <li><strong>Price Hike Protection (22K Gold Purchase):</strong> Upon each installment payment, the participant will be credited with 22K gold equivalent to that installment amount based on the prevailing 22K gold rate on the same day. Say for example, if a participant pays Rs. 8,000/- on the 10th of the month and the 22K gold rate on that day is Rs. 114,550/- per 10 grams, the participant will get 0.6983 grams of 22K gold credited to the participant's e-Passbook. Each time a participant pays an installment, the corresponding 22K gold weight will be credited to the participant's e-Passbook.</li>
 
             <li><strong>Maturity &amp; Maturity Calculations:</strong> After the final draw of GRMS is held upon completion of 11 months of the scheme tenure:<br>
-                - <strong>Winners:</strong> Will receive extra gold equivalent to their winning amount along with the 22K gold purchased during the scheme tenure.<br>
-                - <strong>Non-Winners:</strong> Will receive extra gold equivalent to their bonus amount along with the 22K gold purchased during the scheme tenure.
+- <strong>Winners:</strong> Will receive extra gold equivalent to their winning amount along with the 22K gold purchased during the scheme tenure.<br>
+- <strong>Non-Winners:</strong> Will receive extra gold equivalent to their bonus amount along with the 22K gold purchased during the scheme tenure.
             </li>
 
             <li><strong>Average Rate Calculation on Maturity:</strong> On maturity of the GRMS scheme, an average rate of 22K gold will be calculated based on the gold purchased by the participant during the scheme tenure (Total Amount Paid &divide; Total 22K Gold Purchased during the scheme). The participant will be able to purchase jewellery at the current rate or the average rate of 22K gold, whichever is higher.</li>
@@ -768,6 +769,7 @@
                 document.getElementById("calcSummary").style.display = "none";
                 document.getElementById("enrollmentForm").style.display = "none";
                 document.getElementById("successRedirectCard").style.display = "block";
+                document.getElementById("thankYouPopupModal").style.display = "flex";
             } else {
                 showStatus("Error: " + (result.message || "Submission failed."), false);
             }
@@ -780,6 +782,22 @@
         }
     });
 </script>
+
+
+<!-- Post-Submission Thank You Popup Modal -->
+<div id="thankYouPopupModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(15,23,42,0.65); justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
+    <div style="background:#ffffff; border-radius:14px; max-width:440px; width:100%; padding:24px; text-align:center; box-shadow:0 20px 45px rgba(0,0,0,0.28); border-top:5px solid #d4af37;">
+        <div style="width:48px; height:48px; margin:0 auto 12px auto; border-radius:50%; background:#dcfce7; color:#15803d; font-size:24px; font-weight:800; display:flex; align-items:center; justify-content:center;">&#10003;</div>
+        <h3 style="margin:0 0 8px 0; color:#166534; font-size:19px;">Application Submitted Successfully</h3>
+        <p style="margin:0 0 18px 0; color:#334155; font-size:14px; line-height:1.6;">
+            Thank you for applying to the <strong>Golden Rose Magic Scheme (GRMS)</strong>. Verification and account activation will take <strong>2–3 working days</strong>. Our team will contact you once your e-Passbook is ready.
+        </p>
+        <a href="https://www.sumanjewellers.co.in/" target="_top" onclick="try{window.top.location.href='https://www.sumanjewellers.co.in/';}catch(e){}" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; box-sizing:border-box; background:#795548; color:#ffffff; text-decoration:none; font-weight:700; font-size:15px; padding:12px 20px; border-radius:8px;">
+            <span>Go to Homepage</span>
+            <span style="font-size:17px; line-height:1;">&rarr;</span>
+        </a>
+    </div>
+</div>
 
 </body>
 </html>
