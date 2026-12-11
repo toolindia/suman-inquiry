@@ -296,6 +296,56 @@
             color: var(--primary-color);
             font-style: italic;
         }
+
+        @keyframes cardFadeSlide {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseSpinner {
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            animation: cardFadeSlide 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .btn-submit {
+            transition: background-color 0.22s ease, transform 0.14s ease, box-shadow 0.22s ease;
+        }
+
+        .btn-submit:hover {
+            box-shadow: 0 6px 18px rgba(121, 85, 72, 0.26);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .loading-box {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 12px;
+            background: #fcf8f2;
+            border: 1px solid #e6d5b8;
+            border-radius: 8px;
+            color: var(--primary-dark);
+            font-weight: 600;
+            font-size: 13.5px;
+        }
+
+        .spinner-ring {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid #e6d5b8;
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: pulseSpinner 0.75s linear infinite;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
@@ -357,8 +407,8 @@
         </div>
 
         <div class="form-group">
-            <label for="customerIdFile">Upload Customer ID Photo : <span class="req">*</span></label>
-            <input type="file" id="customerIdFile" accept="image/*" required>
+            <label for="customerIdFile">Upload / Capture Customer ID Document (PDF, PNG, JPEG, or Camera) : <span class="req">*</span></label>
+            <input type="file" id="customerIdFile" accept="image/*,application/pdf,*/*" capture="environment" required>
         </div>
 
         <div class="form-group">
@@ -383,8 +433,8 @@
         </div>
 
         <div class="form-group">
-            <label for="nomineeIdFile">Upload Nominee ID Photo : <span class="req">*</span></label>
-            <input type="file" id="nomineeIdFile" accept="image/*" required>
+            <label for="nomineeIdFile">Upload / Capture Nominee ID Document (PDF, PNG, JPEG, or Camera) : <span class="req">*</span></label>
+            <input type="file" id="nomineeIdFile" accept="image/*,application/pdf,*/*" capture="environment" required>
         </div>
 
         <div class="form-group">
@@ -399,13 +449,13 @@
         <div id="calcSummary" class="calc-summary"></div>
 
         <div class="checkbox-group">
-1. All the above informations are true and correct.<br>
-2. I/We have read all the Terms & Conditions and agreed.<br>
-3. I have no objection to receiving SMS, Calling, and WhatsApp communication on the mentioned phone numbers.
+            1. All the above informations are true and correct.<br>
+            2. I/We have read all the Terms & Conditions and agreed.<br>
+            3. I have no objection to receiving SMS, Calling, and WhatsApp communication on the mentioned phone numbers.
         </div>
 
         <button type="submit" class="btn-submit">Submit Application</button>
-        <div id="loading">Compressing IDs & submitting your application... Please wait.</div>
+        <div id="loading" class="loading-box"><span class="spinner-ring"></span><span>Processing documents &amp; submitting your application... Please wait.</span></div>
         <div id="statusMsg" class="status-msg"></div>
     </form>
 
@@ -531,8 +581,8 @@
             <li><strong>Price Hike Protection (22K Gold Purchase):</strong> Upon each installment payment, the participant will be credited with 22K gold equivalent to that installment amount based on the prevailing 22K gold rate on the same day. Say for example, if a participant pays Rs. 8,000/- on the 10th of the month and the 22K gold rate on that day is Rs. 114,550/- per 10 grams, the participant will get 0.6983 grams of 22K gold credited to the participant's e-Passbook. Each time a participant pays an installment, the corresponding 22K gold weight will be credited to the participant's e-Passbook.</li>
 
             <li><strong>Maturity &amp; Maturity Calculations:</strong> After the final draw of GRMS is held upon completion of 11 months of the scheme tenure:<br>
-- <strong>Winners:</strong> Will receive extra gold equivalent to their winning amount along with the 22K gold purchased during the scheme tenure.<br>
-- <strong>Non-Winners:</strong> Will receive extra gold equivalent to their bonus amount along with the 22K gold purchased during the scheme tenure.
+                - <strong>Winners:</strong> Will receive extra gold equivalent to their winning amount along with the 22K gold purchased during the scheme tenure.<br>
+                - <strong>Non-Winners:</strong> Will receive extra gold equivalent to their bonus amount along with the 22K gold purchased during the scheme tenure.
             </li>
 
             <li><strong>Average Rate Calculation on Maturity:</strong> On maturity of the GRMS scheme, an average rate of 22K gold will be calculated based on the gold purchased by the participant during the scheme tenure (Total Amount Paid &divide; Total 22K Gold Purchased during the scheme). The participant will be able to purchase jewellery at the current rate or the average rate of 22K gold, whichever is higher.</li>
@@ -653,52 +703,59 @@
         }
     };
 
-    // Compress image so Base64 always stays safely under Google Sheets 50,000-character cell limit
+    // Universal Base64 encoder: compresses images via canvas and encodes PDF / other documents cleanly
     function compressImageToBase64(file) {
         return new Promise((resolve, reject) => {
             if (!file) {
-                reject(new Error("Please select an image file."));
+                reject(new Error("Please select or capture a document file."));
                 return;
             }
             const reader = new FileReader();
             reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement("canvas");
-                    let maxDim = 650;
-                    let width = img.width;
-                    let height = img.height;
+                const rawDataUrl = event.target.result;
+                if (file.type && file.type.startsWith("image/")) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement("canvas");
+                        let maxDim = 650;
+                        let width = img.width;
+                        let height = img.height;
 
-                    if (width > height) {
-                        if (width > maxDim) {
-                            height = Math.round((height * maxDim) / width);
-                            width = maxDim;
+                        if (width > height) {
+                            if (width > maxDim) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            }
+                        } else {
+                            if (height > maxDim) {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
                         }
-                    } else {
-                        if (height > maxDim) {
-                            width = Math.round((width * maxDim) / height);
-                            height = maxDim;
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        let quality = 0.65;
+                        let dataUrl = canvas.toDataURL("image/jpeg", quality);
+
+                        while (dataUrl.length > 42000 && quality > 0.2) {
+                            quality -= 0.1;
+                            dataUrl = canvas.toDataURL("image/jpeg", quality);
                         }
+                        resolve(dataUrl);
+                    };
+                    img.onerror = () => resolve(rawDataUrl);
+                    img.src = rawDataUrl;
+                } else {
+                    if (rawDataUrl.length > 48000) {
+                        reject(new Error("Selected PDF/file exceeds 35 KB storage limit. Please upload a smaller/compressed PDF or image."));
+                        return;
                     }
-
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    let quality = 0.65;
-                    let dataUrl = canvas.toDataURL("image/jpeg", quality);
-
-                    // Ensure string fits smoothly inside a single Google Sheet cell (< 42,000 chars)
-                    while (dataUrl.length > 42000 && quality > 0.2) {
-                        quality -= 0.1;
-                        dataUrl = canvas.toDataURL("image/jpeg", quality);
-                    }
-
-                    resolve(dataUrl);
-                };
-                img.onerror = () => reject(new Error("Invalid image file."));
-                img.src = event.target.result;
+                    resolve(rawDataUrl);
+                }
             };
             reader.onerror = () => reject(new Error("Failed to read file."));
             reader.readAsDataURL(file);
@@ -722,7 +779,7 @@
 
         statusDiv.style.display = "none";
         submitBtn.style.display = "none";
-        loadingDiv.style.display = "block";
+        loadingDiv.style.display = "flex";
 
         try {
             const custFile = document.getElementById("customerIdFile").files[0];
