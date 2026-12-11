@@ -305,6 +305,31 @@
         .btn-cancel:hover {
             background-color: #475569;
         }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-content {
+            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .spinner-inline {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #e6d5b8;
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spinLoader 0.75s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        @keyframes spinLoader {
+            to { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
@@ -375,7 +400,7 @@
     </div>
 
     <div id="globalActionBanner" class="status-banner" style="margin-bottom:14px;"></div>
-    <div id="loading">Loading applications...</div>
+    <div id="loading"><span class="spinner-inline"></span>Loading applications...</div>
 
     <div class="table-responsive">
         <table id="regTable" style="display: none;">
@@ -398,7 +423,7 @@
                     <th>Bonus</th>
                     <th>Maturity Value</th>
                     <th>Assigned Group</th>
-                    <th>GRMS A/C</th>
+                    <th>GRMS Account Code / Token ID</th>
                 </tr>
             </thead>
             <tbody id="tableBody"></tbody>
@@ -406,13 +431,16 @@
     </div>
 </div>
 
-<!-- Photo Preview Modal -->
+<!-- Document & Photo Preview Modal (Supports Images, PDF, and File Download) -->
 <div id="photoModal" class="modal" onclick="if(event.target.id==='photoModal') this.style.display='none'">
-    <div class="modal-content" style="text-align:center;" onclick="event.stopPropagation()">
-        <h3 id="photoModalTitle" style="margin-top:0; color:#5d4037;">ID Photo Preview</h3>
-        <img id="photoPreviewImg" src="" alt="ID Document">
-        <br>
-        <button style="margin-top:14px;" onclick="document.getElementById('photoModal').style.display='none'">Close</button>
+    <div class="modal-content" style="text-align:center; max-width:720px;" onclick="event.stopPropagation()">
+        <h3 id="photoModalTitle" style="margin-top:0; color:#5d4037;">ID Document Preview</h3>
+        <img id="photoPreviewImg" src="" alt="ID Document" style="display:none; margin:0 auto;">
+        <iframe id="photoPreviewFrame" src="" style="display:none; width:100%; height:68vh; border:1px solid #ddd; border-radius:6px;"></iframe>
+        <div style="margin-top:14px; display:flex; justify-content:center; gap:10px;">
+            <a id="photoDownloadLink" href="#" download="ID_Document" style="background:#15803d; color:#fff; text-decoration:none; padding:9px 15px; border-radius:6px; font-size:13px; font-weight:600;">Download File</a>
+            <button type="button" onclick="document.getElementById('photoModal').style.display='none'">Close</button>
+        </div>
     </div>
 </div>
 
@@ -511,10 +539,10 @@
                     <input type="text" id="appCustPhone" readonly style="background:#f8fafc; font-family:monospace;">
                 </div>
                 <div class="full-span" style="background:#fffbeb; border:1.5px solid #f59e0b; padding:10px 12px; border-radius:8px;">
-                    <label style="color:#78350f; font-size:13px;">Kis Group Me Add Karna Hai? (Select Target GRMS Group) <span class="req">*</span></label>
+                    <label style="color:#78350f; font-size:13px;">Select Target GRMS Group <span class="req">*</span></label>
                     <div style="display:flex; gap:8px; margin-top:4px;">
                         <select id="appGroupSelect" onchange="onApproveGroupChange()" required style="flex:1; font-weight:700; border-color:#d97706;"></select>
-                        <input type="number" id="appCustomGroupNum" oninput="onCustomGroupNumInput()" placeholder="Or type Group No. (e.g. 24)" style="width:185px; font-family:monospace;">
+                        <input type="number" id="appCustomGroupNum" oninput="onCustomGroupNumInput()" placeholder="Or enter Group No. (e.g. 24)" style="width:195px; font-family:monospace;">
                     </div>
                 </div>
                 <div>
@@ -522,12 +550,12 @@
                     <select id="appPlanSelect" required></select>
                 </div>
                 <div>
-                    <label>GRMS Account Code <span class="req">*</span></label>
-                    <input type="text" id="appAccountCode" placeholder="e.g. GRMS-22-051" required style="font-family:monospace; font-weight:700;">
+                    <label>GRMS Account Code / Token ID <span class="req">*</span></label>
+                    <input type="text" id="appAccountCode" placeholder="e.g. GRMS-23-051" required style="font-family:monospace; font-weight:700;">
                 </div>
                 <div>
-                    <label>Customer / Token ID <span class="req">*</span></label>
-                    <input type="text" id="appTokenId" placeholder="e.g. TKN-051" required style="font-family:monospace;">
+                    <label>Customer ID / Aadhaar / PAN / DL <span class="req">*</span></label>
+                    <input type="text" id="appTokenId" placeholder="e.g. PAN / DL / Govt ID" required style="font-family:monospace;">
                 </div>
                 <div>
                     <label>Date of Joining <span class="req">*</span></label>
@@ -535,7 +563,9 @@
                 </div>
                 <div>
                     <label>Staff Referral Code <span class="req">*</span></label>
-                    <input type="text" id="appReferralCode" value="DIRECT" required style="font-family:monospace; text-transform:uppercase;">
+                    <select id="appReferralCode" required style="font-family:monospace; font-weight:700;">
+                        <option value="DIRECT">DIRECT (Showroom Counter)</option>
+                    </select>
                 </div>
                 <input type="hidden" id="appGrmsScriptUrl">
             </div>
@@ -622,8 +652,22 @@
     }
 
     function openPhotoModal(src, title) {
-        document.getElementById("photoModalTitle").textContent = title || "ID Photo Preview";
-        document.getElementById("photoPreviewImg").src = src;
+        document.getElementById("photoModalTitle").textContent = title || "ID Document Preview";
+        const imgEl = document.getElementById("photoPreviewImg");
+        const frmEl = document.getElementById("photoPreviewFrame");
+        const dlEl = document.getElementById("photoDownloadLink");
+        dlEl.href = src;
+        if (String(src).startsWith("data:application/pdf")) {
+            imgEl.style.display = "none";
+            frmEl.src = src;
+            frmEl.style.display = "block";
+            dlEl.download = "Document.pdf";
+        } else {
+            frmEl.style.display = "none";
+            imgEl.src = src;
+            imgEl.style.display = "block";
+            dlEl.download = "Document.jpg";
+        }
         document.getElementById("photoModal").style.display = "flex";
     }
 
@@ -831,9 +875,9 @@
                 `${row["Relation"] || ""}: ${row["Spouse/Parent's Name"] || "-"}`,
                 row["Date of Birth"] || "-",
                 row["ID Proof Type & Details"] || "-",
-                custImg.startsWith("data:image") ? `<a class="id-link" onclick='openPhotoModal(${JSON.stringify(custImg)}, "Customer ID Photo")'>View ID</a>` : "-",
+                custImg.startsWith("data:") ? `<a class="id-link" onclick='openPhotoModal(${JSON.stringify(custImg)}, "Customer ID Photo")'>View Document</a>` : "-",
                 `${row["Nominee Name"] || "-"} (${row["Nominee Mobile"] || "-"})`,
-                nomImg.startsWith("data:image") ? `<a class="id-link" onclick='openPhotoModal(${JSON.stringify(nomImg)}, "Nominee ID Photo")'>View Nominee ID</a>` : "-",
+                nomImg.startsWith("data:") ? `<a class="id-link" onclick='openPhotoModal(${JSON.stringify(nomImg)}, "Nominee ID Photo")'>View Nominee Doc</a>` : "-",
                 `₹${Number(row["Monthly Installment"] || 0).toLocaleString("en-IN")}`,
                 `₹${Number(bonusVal || 0).toLocaleString("en-IN")}`,
                 `<strong>₹${Number(row["Maturity Value"] || 0).toLocaleString("en-IN")}</strong>`,
@@ -936,19 +980,19 @@
         document.getElementById("appCustName").value = row["Account Holder Name"] || "";
         document.getElementById("appCustPhone").value = String(row["Mobile/Phone Number"] || "").replace(/\D/g, "").slice(-10);
         document.getElementById("appDoj").value = new Date().toISOString().slice(0, 10);
-        document.getElementById("appReferralCode").value = "DIRECT";
+        document.getElementById("appCustomGroupNum").value = "";
 
         const gSel = document.getElementById("appGroupSelect");
         gSel.innerHTML = "";
-        const keys = Object.keys(grmsGroupsMap).sort((a, b) => Number(a) - Number(b));
+        const keys = Object.keys(grmsGroupsMap).filter(k => Number(k) > 0).sort((a, b) => Number(a) - Number(b));
         keys.forEach(k => {
             gSel.innerHTML += `<option value="${k}">Group ${k}</option>`;
         });
         if (keys.length > 0) gSel.value = keys[keys.length - 1];
 
-        const activeGrp = gSel.value || "22";
+        const activeGrp = gSel.value || "23";
         document.getElementById("appAccountCode").value = row["GRMS Account Code"] || `GRMS-${activeGrp}-${String(row._rowIndex).padStart(3, "0")}`;
-        document.getElementById("appTokenId").value = `TKN-${String(row._rowIndex).padStart(3, "0")}`;
+        document.getElementById("appTokenId").value = row["ID Proof Type & Details"] || `TKN-${String(row._rowIndex).padStart(3, "0")}`;
         document.getElementById("approveGrmsModal").style.display = "flex";
         onApproveGroupChange();
     }
@@ -966,12 +1010,28 @@
     }
 
     function onApproveGroupChange() {
-        const grp = document.getElementById("appGroupSelect").value;
+        const grp = document.getElementById("appGroupSelect").value || "23";
         if (currentApproveRowObj && !currentApproveRowObj["GRMS Account Code"]) {
             document.getElementById("appAccountCode").value = `GRMS-${grp}-${String(currentApproveRowObj._rowIndex).padStart(3, "0")}`;
         }
         const scriptUrl = grmsGroupsMap[grp] || DEFAULT_GRMS_SCRIPT_URL;
         document.getElementById("appGrmsScriptUrl").value = scriptUrl;
+
+        // Load active Staff Referral Codes into dropdown
+        const refSel = document.getElementById("appReferralCode");
+        refSel.innerHTML = `<option value="DIRECT">Loading referral codes...</option>`;
+        fetch(`${scriptUrl}?action=getActiveReferralCodes&_ts=${Date.now()}`)
+            .then(safeParseJson)
+            .then(rRes => {
+                const codes = (rRes && Array.isArray(rRes.codes) && rRes.codes.length > 0) ? rRes.codes : ["DIRECT"];
+                refSel.innerHTML = "";
+                codes.forEach(c => {
+                    refSel.innerHTML += `<option value="${c}">${c === "DIRECT" ? "DIRECT (Showroom Counter)" : c}</option>`;
+                });
+            })
+            .catch(() => {
+                refSel.innerHTML = `<option value="DIRECT">DIRECT (Showroom Counter)</option>`;
+            });
 
         const pSel = document.getElementById("appPlanSelect");
         pSel.innerHTML = `<option value="">Loading plans...</option>`;
@@ -1144,8 +1204,8 @@
 
                     const details = [
                         ["Customer Name", snap.name, "Group Number", `Group ${snap.groupNumber}`],
-                        ["Registered Mobile", `+91 ${snap.phone}`, "Account Code", snap.acCode],
-                        ["Email Address", snap.email || "-", "Customer / Token ID", snap.customerId || "-"],
+                        ["Registered Mobile", `+91 ${snap.phone}`, "GRMS Account Code / Token ID", snap.acCode],
+                        ["Email Address", snap.email || "-", "Customer ID / Aadhaar / PAN / DL", snap.customerId || "-"],
                         ["Nominee Name", snap.nomineeName || "-", "Nominee ID", snap.nomineeId || "-"],
                         ["Kitty Plan", snap.planName, "Monthly Installment", `Rs. ${Number(snap.monthlyAmount).toLocaleString('en-IN')}/-`],
                         ["Date of Joining", snap.doj, "Scheme Duration", `${snap.durationMonths || 11} Months (11 Installments)`],
@@ -1182,7 +1242,8 @@
                     doc.setFont("helvetica", "normal");
                     doc.setFontSize(8.5);
                     doc.setTextColor(30, 41, 59);
-                    const benefitLine = `1x Draw Winner Benefit: Rs. ${Number(ben.winner1Bonus || 15000).toLocaleString('en-IN')}/-  |  2x Winner: Rs. ${Number(ben.winner2Bonus || 30000).toLocaleString('en-IN')}/-  |  3x+ Winner: Rs. ${Number(ben.winner3Bonus || 45000).toLocaleString('en-IN')}/-  |  Non-Winner Bonus: Rs. ${Number(ben.nonWinnerBonus || 2000).toLocaleString('en-IN')}/-`;
+                    const is8k = Number(snap.monthlyAmount) === 8000;
+                    const benefitLine = `1x Draw Winner Benefit: Rs. ${Number(ben.winner1Bonus || (is8k ? 15000 : 10000)).toLocaleString('en-IN')}/-  |  2x Winner: Rs. ${Number(ben.winner2Bonus || (is8k ? 30000 : 20000)).toLocaleString('en-IN')}/-  |  3x+ Winner: Rs. ${Number(ben.winner3Bonus || (is8k ? 45000 : 30000)).toLocaleString('en-IN')}/-  |  Non-Winner Bonus: Rs. ${Number(ben.nonWinnerBonus || (is8k ? 3000 : 2000)).toLocaleString('en-IN')}/-`;
                     doc.text(benefitLine, margin, y);
 
                     y += 10;
