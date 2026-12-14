@@ -1159,6 +1159,32 @@
         });
     }
 
+    let cachedBrandLogoBase64 = null;
+    function getBrandLogoDataUrl() {
+        return new Promise((resolve) => {
+            if (cachedBrandLogoBase64) return resolve(cachedBrandLogoBase64);
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+                try {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = img.width || 160;
+                    canvas.height = img.height || 160;
+                    const ctx = canvas.getContext("2d");
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    cachedBrandLogoBase64 = canvas.toDataURL("image/jpeg", 0.9);
+                    resolve(cachedBrandLogoBase64);
+                } catch (e) {
+                    resolve(null);
+                }
+            };
+            img.onerror = () => resolve(null);
+            img.src = "https://i.pinimg.com/736x/de/1e/3c/de1e3cbb5a80e01aae5e2340602dc02c.jpg";
+        });
+    }
+
     async function generateEnrollmentPdf(snap) {
                 try {
                     if (!window.jspdf || !window.jspdf.jsPDF) {
