@@ -1249,12 +1249,15 @@
                         doc.setTextColor(71, 85, 105);
                         doc.text(row[0] + ":", margin + 2.5, y + 1);
                         doc.setTextColor(15, 23, 42);
-                        doc.text(String(row[1]), margin + 38, y + 1);
+                        const v1 = doc.splitTextToSize(String(row[1] || "-"), 52)[0];
+                        doc.text(v1, margin + 34, y + 1);
 
                         doc.setTextColor(71, 85, 105);
-                        doc.text(row[2] + ":", margin + 95, y + 1);
+                        const lbl2 = doc.splitTextToSize(row[2] + ":", 44)[0];
+                        doc.text(lbl2, margin + 88, y + 1);
                         doc.setTextColor(15, 23, 42);
-                        doc.text(String(row[3]), margin + 132, y + 1);
+                        const v2 = doc.splitTextToSize(String(row[3] || "-"), 45)[0];
+                        doc.text(v2, margin + 133, y + 1);
                         y += 8.5;
                     });
 
