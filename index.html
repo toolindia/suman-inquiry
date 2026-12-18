@@ -407,8 +407,8 @@
         </div>
 
         <div class="form-group">
-            <label for="customerIdFile">Upload / Capture Customer ID Document (PDF, PNG, JPEG, or Camera) : <span class="req">*</span></label>
-            <input type="file" id="customerIdFile" accept="image/*,application/pdf,*/*" capture="environment" required>
+            <label for="customerIdFile">Upload / Capture Customer ID Photo (Compressed Image Only) : <span class="req">*</span></label>
+            <input type="file" id="customerIdFile" accept="image/jpeg,image/png,image/webp,image/*" capture="environment" required>
         </div>
 
         <div class="form-group">
@@ -433,8 +433,8 @@
         </div>
 
         <div class="form-group">
-            <label for="nomineeIdFile">Upload / Capture Nominee ID Document (PDF, PNG, JPEG, or Camera) : <span class="req">*</span></label>
-            <input type="file" id="nomineeIdFile" accept="image/*,application/pdf,*/*" capture="environment" required>
+            <label for="nomineeIdFile">Upload / Capture Nominee ID Photo (Compressed Image Only) : <span class="req">*</span></label>
+            <input type="file" id="nomineeIdFile" accept="image/jpeg,image/png,image/webp,image/*" capture="environment" required>
         </div>
 
         <div class="form-group">
@@ -750,11 +750,7 @@
                     img.onerror = () => resolve(rawDataUrl);
                     img.src = rawDataUrl;
                 } else {
-                    if (rawDataUrl.length > 48000) {
-                        reject(new Error("Selected PDF/file exceeds 35 KB storage limit. Please upload a smaller/compressed PDF or image."));
-                        return;
-                    }
-                    resolve(rawDataUrl);
+                    reject(new Error("Only compressed image files (JPEG, PNG, WebP) are allowed."));
                 }
             };
             reader.onerror = () => reject(new Error("Failed to read file."));
