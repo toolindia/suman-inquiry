@@ -1230,8 +1230,8 @@
 
                     const details = [
                         ["Customer Name", snap.name, "Group Number", `Group ${snap.groupNumber}`],
-                        ["Registered Mobile", `+91 ${snap.phone}`, "GRMS Account Code / Token ID", snap.acCode],
-                        ["Email Address", snap.email || "-", "Customer ID / Aadhaar / PAN / DL", snap.customerId || "-"],
+                        ["Registered Mobile", `+91 ${snap.phone}`, "Account / Token ID", snap.acCode],
+                        ["Email Address", snap.email || "-", "Customer ID", snap.customerId || "-"],
                         ["Nominee Name", snap.nomineeName || "-", "Nominee ID", snap.nomineeId || "-"],
                         ["Kitty Plan", snap.planName, "Monthly Installment", `Rs. ${Number(snap.monthlyAmount).toLocaleString('en-IN')}/-`],
                         ["Date of Joining", snap.doj, "Scheme Duration", `${snap.durationMonths || 11} Months (11 Installments)`],
