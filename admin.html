@@ -657,7 +657,7 @@
         const frmEl = document.getElementById("photoPreviewFrame");
         const dlEl = document.getElementById("photoDownloadLink");
         dlEl.href = src;
-        if (String(src).startsWith("data:application/pdf")) {
+        if (false) {
             imgEl.style.display = "none";
             frmEl.src = src;
             frmEl.style.display = "block";
@@ -1238,27 +1238,35 @@
                         ["Payment Due Date", "20th of every calendar month", "Gold Purity Standard", "22K Hallmarked Gold"]
                     ];
 
-                    doc.setFontSize(8.5);
+                    doc.setFontSize(8.0);
                     details.forEach(row => {
+                        const l1 = doc.splitTextToSize(String(row[0] || "") + ":", 33);
+                        const v1 = doc.splitTextToSize(String(row[1] || "-"), 49);
+                        const l2 = doc.splitTextToSize(String(row[2] || "") + ":", 40);
+                        const v2 = doc.splitTextToSize(String(row[3] || "-"), 45);
+                        const maxLines = Math.max(l1.length, v1.length, l2.length, v2.length, 1);
+                        const rowH = Math.max(9.0, maxLines * 4.0 + 3.0);
+
                         doc.setFillColor(248, 250, 252);
-                        doc.rect(margin, y - 4.5, contentW, 8.5, "F");
+                        doc.rect(margin, y - 4.0, contentW, rowH, "F");
                         doc.setDrawColor(226, 232, 240);
-                        doc.rect(margin, y - 4.5, contentW, 8.5, "S");
+                        doc.rect(margin, y - 4.0, contentW, rowH, "S");
+                        doc.line(margin + 88, y - 4.0, margin + 88, y - 4.0 + rowH);
 
                         doc.setFont("helvetica", "bold");
                         doc.setTextColor(71, 85, 105);
-                        doc.text(row[0] + ":", margin + 2.5, y + 1);
+                        doc.text(l1, margin + 2.5, y + 0.8);
+
                         doc.setTextColor(15, 23, 42);
-                        const v1 = doc.splitTextToSize(String(row[1] || "-"), 52)[0];
-                        doc.text(v1, margin + 34, y + 1);
+                        doc.text(v1, margin + 37, y + 0.8);
 
                         doc.setTextColor(71, 85, 105);
-                        const lbl2 = doc.splitTextToSize(row[2] + ":", 44)[0];
-                        doc.text(lbl2, margin + 88, y + 1);
+                        doc.text(l2, margin + 90, y + 0.8);
+
                         doc.setTextColor(15, 23, 42);
-                        const v2 = doc.splitTextToSize(String(row[3] || "-"), 45)[0];
-                        doc.text(v2, margin + 133, y + 1);
-                        y += 8.5;
+                        doc.text(v2, margin + 132, y + 0.8);
+
+                        y += rowH;
                     });
 
                     y += 6;
